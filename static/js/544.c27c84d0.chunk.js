@@ -1,0 +1,2 @@
+"use strict";(globalThis.webpackChunkoso01||=[]).push([[544],{544(r,s,a){a.r(s),a.d(s,{Topbar:()=>c});a(43);var o=a(579);function c(){return(0,o.jsx)("div",{className:"topbar",children:(0,o.jsx)("h1",{children:"Topbar"})})}const e=c;a.d(s,["default",0,e])}}]);
+//# sourceMappingURL=544.c27c84d0.chunk.js.map
