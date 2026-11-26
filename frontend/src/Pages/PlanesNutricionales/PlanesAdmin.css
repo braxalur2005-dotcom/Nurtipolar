@@ -1,0 +1,20 @@
+.plans-admin-page { width: 100%; max-width: 1280px; margin: 0 auto; color: #edfff5; }
+.plans-admin-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.1rem; }
+.plans-admin-header h2 { margin: 0; color: #f0fff6; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.plans-admin-header p { margin: 0.4rem 0 0; color: #9ac4ab; font-size: 0.86rem; }
+.plans-admin-header .plans-admin-eyebrow { margin: 0 0 0.35rem; color: #69ffa7; font-size: 0.67rem; font-weight: 750; letter-spacing: 0.12em; }
+.plans-admin-kpis { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.plans-admin-kpis span { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.85rem; border: 1px solid rgba(85, 255, 156, 0.28); border-radius: 999px; color: #8bffbb; background: rgba(62, 220, 128, 0.12); font-size: 0.8rem; font-weight: 650; }
+.plans-admin-search { display: flex; width: min(380px, 100%); height: 42px; align-items: center; gap: 0.7rem; box-sizing: border-box; margin-bottom: 1.1rem; padding: 0 0.9rem; border: 1px solid rgba(133, 201, 164, 0.24); border-radius: 999px; background: rgba(9, 41, 30, 0.72); color: #c4ded0; }
+.plans-admin-search input { width: 100%; padding: 0; border: 0; outline: 0; color: #effaf3; background: transparent; font: inherit; font-size: 0.84rem; }
+.plans-admin-card { padding: 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 18px; background: rgba(5, 39, 27, 0.72); }
+.plans-admin-table-wrap { overflow-x: auto; }
+.plans-admin-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 0.84rem; }
+.plans-admin-table th { padding: 0.55rem 0.7rem; color: #9bcaaf; font-size: 0.72rem; font-weight: 650; text-align: left; border-bottom: 1px solid rgba(103, 199, 144, 0.18); }
+.plans-admin-table td { padding: 0.75rem 0.7rem; color: #dcf0e4; vertical-align: top; border-bottom: 1px solid rgba(103, 199, 144, 0.08); }
+.plans-admin-table small { display: block; margin-top: 0.2rem; color: #a8c4b3; font-size: 0.72rem; }
+.plans-admin-chip { padding: 0.18rem 0.6rem; border-radius: 999px; color: #8bf0b7; background: rgba(30, 136, 80, 0.2); font-size: 0.72rem; font-weight: 650; white-space: nowrap; }
+.plans-admin-chip.status-en-ajuste { color: #ffd98a; background: rgba(200, 150, 30, 0.2); }
+.plans-admin-progress { width: 140px; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(103, 199, 144, 0.16); }
+.plans-admin-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #74edac, #32c985); }
+.plans-admin-empty { margin: 0; color: #a8c4b3; font-size: 0.84rem; }

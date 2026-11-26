@@ -1,0 +1,19 @@
+.doctor-records-page { width: 100%; max-width: 1280px; margin: 0 auto; color: #edfff5; }
+.doctor-records-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.1rem; }
+.doctor-records-header h2 { margin: 0; color: #f0fff6; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.doctor-records-header p { margin: 0.4rem 0 0; color: #9ac4ab; font-size: 0.86rem; }
+.doctor-records-header .doctor-records-eyebrow { margin: 0 0 0.35rem; color: #69ffa7; font-size: 0.67rem; font-weight: 750; letter-spacing: 0.12em; }
+.doctor-records-new { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.1rem; border-radius: 999px; color: #04170d; background: linear-gradient(110deg, #74edac, #2fd685); box-shadow: 0 10px 24px rgba(47, 214, 133, 0.25); font-size: 0.86rem; font-weight: 750; text-decoration: none; }
+.doctor-records-search { display: flex; width: min(420px, 100%); height: 42px; align-items: center; gap: 0.7rem; box-sizing: border-box; margin-bottom: 1.1rem; padding: 0 0.9rem; border: 1px solid rgba(133, 201, 164, 0.24); border-radius: 999px; background: rgba(9, 41, 30, 0.72); color: #c4ded0; }
+.doctor-records-search input { width: 100%; padding: 0; border: 0; outline: 0; color: #effaf3; background: transparent; font: inherit; font-size: 0.84rem; }
+.doctor-records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.doctor-record-card { display: flex; flex-direction: column; gap: 0.9rem; padding: 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 18px; }
+.doctor-record-card > div { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+.doctor-record-card h3 { margin: 0; color: #f0fff6; font-size: 1rem; }
+.doctor-record-card span, .doctor-record-card small { color: #a8c4b3; font-size: 0.78rem; }
+.doctor-record-card p { margin: 0.5rem 0 0; color: #cfe5d8; font-size: 0.84rem; }
+.doctor-record-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #dcffeb !important; background: linear-gradient(145deg, #39c887, #168359); }
+.doctor-record-open { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.6rem; border: 1px solid rgba(110, 242, 163, 0.32); border-radius: 10px; color: #9af4bf; font-size: 0.82rem; font-weight: 650; text-decoration: none; }
+.doctor-record-open:hover { background: rgba(60, 200, 130, 0.16); }
+.doctor-records-empty { margin: 0; color: #a8c4b3; font-size: 0.86rem; }
+.doctor-records-error { display: flex; align-items: center; gap: 0.5rem; color: #ff9caa; font-size: 0.86rem; }

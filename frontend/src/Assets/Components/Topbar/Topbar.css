@@ -1,0 +1,6 @@
+.topbar {
+    background: #FAF6ED;
+    border-bottom: 1px solid rgba(40, 145, 96, 0.12);
+    padding: 1rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 42, 26, 0.04);
+}

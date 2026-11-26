@@ -1,0 +1,41 @@
+/* Ilustración de fondo para las tarjetas de las demás páginas.
+   Se escribe con .layout-shell .content delante para ganarle a los estilos de cada página. */
+.layout-shell .content :is(
+  .dashboard-panel,
+  .dashboard-recent-panel,
+  .doctor-action-card,
+  .doctor-nutrition-panel,
+  .patient-welcome-card,
+  .medical-access-card,
+  .medical-admin-doctor-card,
+  .settings-card,
+  .settings-account-card,
+  .profile-card,
+  .plans-kpi-card,
+  .plan-card,
+  .plans-admin-card,
+  .foods-kpi-card,
+  .food-card,
+  .consultations-kpi-card,
+  .consultation-item-card,
+  .patients-admin-group,
+  .patients-table-card,
+  .reports-table-card,
+  .calendar-card,
+  .calendar-agenda,
+  .finance-card,
+  .finance-kpis article,
+  .doctor-record-card,
+  .request-row,
+  .guest-prompt-card,
+  .food-assigned-card,
+  .plan-patient-card,
+  .plan-macro-card
+) {
+  position: relative;
+  border-color: rgba(110, 242, 163, 0.22);
+  background:
+    linear-gradient(115deg, rgba(4, 30, 19, 0.93) 0%, rgba(4, 30, 19, 0.8) 55%, rgba(4, 30, 19, 0.5) 100%),
+    url('../../Picture/card-art.jpg') right center / cover no-repeat,
+    #082418;
+}

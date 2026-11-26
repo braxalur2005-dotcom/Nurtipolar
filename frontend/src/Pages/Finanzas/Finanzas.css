@@ -1,0 +1,36 @@
+.finance-page { width: 100%; max-width: 1280px; margin: 0 auto; color: #edfff5; }
+.finance-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.1rem; }
+.finance-header h2 { margin: 0; color: #f0fff6; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.finance-header p { margin: 0.4rem 0 0; color: #9ac4ab; font-size: 0.86rem; }
+.finance-header .finance-eyebrow { margin: 0 0 0.35rem; color: #69ffa7; font-size: 0.67rem; font-weight: 750; letter-spacing: 0.12em; }
+.finance-sample { padding: 0.45rem 0.8rem; border: 1px solid rgba(255, 217, 138, 0.3); border-radius: 999px; color: #ffd98a; background: rgba(200, 150, 30, 0.15); font-size: 0.75rem; font-weight: 650; }
+.finance-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.1rem; }
+.finance-kpis article { display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 16px; background: rgba(5, 39, 27, 0.72); }
+.finance-kpis svg { width: 22px; height: 22px; color: #69e5a5; }
+.finance-kpis span { color: #a8c4b3; font-size: 0.78rem; }
+.finance-kpis strong { color: #f0fff6; font-size: 1.45rem; }
+.finance-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.1rem; align-items: start; }
+.finance-card { padding: 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 18px; background: rgba(5, 39, 27, 0.72); }
+.finance-card h3 { margin: 0 0 1rem; color: #f0fff6; font-size: 1rem; }
+.finance-bars { display: flex; align-items: flex-end; gap: 0.6rem; height: 220px; }
+.finance-bar { display: flex; flex: 1; height: 100%; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.35rem; }
+.finance-bar-value { color: #a8c4b3; font-size: 0.62rem; white-space: nowrap; }
+.finance-bar-fill { display: block; width: 100%; max-width: 44px; min-height: 4px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #74edac, #168359); }
+.finance-bar-label { color: #9bcaaf; font-size: 0.74rem; }
+.finance-table-wrap { overflow-x: auto; }
+.finance-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.finance-table th { padding: 0.5rem 0.6rem; color: #9bcaaf; font-size: 0.72rem; text-align: left; border-bottom: 1px solid rgba(103, 199, 144, 0.18); }
+.finance-table td { padding: 0.65rem 0.6rem; color: #dcf0e4; vertical-align: top; border-bottom: 1px solid rgba(103, 199, 144, 0.08); }
+.finance-table small { display: block; margin-top: 0.15rem; color: #a8c4b3; font-size: 0.72rem; }
+.finance-chip { padding: 0.18rem 0.6rem; border-radius: 999px; color: #8bf0b7; background: rgba(30, 136, 80, 0.2); font-size: 0.72rem; font-weight: 650; }
+.finance-chip.is-pending { color: #ffd98a; background: rgba(200, 150, 30, 0.2); }
+@media (max-width: 1000px) { .finance-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .finance-layout { grid-template-columns: 1fr; } }
+.finance-sample { display: none; }
+.finance-error { display: flex; align-items: center; gap: 0.5rem; color: #ffb3bf; font-size: 0.86rem; }
+.finance-empty { margin: 0; color: #a8c4b3; font-size: 0.84rem; }
+.finance-chip { display: inline-flex; align-items: center; gap: 0.3rem; border: 0; font: inherit; cursor: pointer; }
+.finance-form-title { margin-top: 1.4rem !important; }
+.finance-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.finance-form input, .finance-form select { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.6rem 0.7rem; border: 1px solid rgba(110, 242, 163, 0.22); border-radius: 10px; color: #effaf3; background: rgba(3, 18, 10, 0.6); font: inherit; font-size: 0.82rem; }
+.finance-form button { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.65rem; border: 0; border-radius: 10px; color: #04170d; background: linear-gradient(110deg, #74edac, #2fd685); font: inherit; font-weight: 700; cursor: pointer; }
+.finance-form button:disabled { opacity: 0.6; cursor: wait; }

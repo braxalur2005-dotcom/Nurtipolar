@@ -1,0 +1,331 @@
+.profile-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  color: #edfff5;
+}
+
+.profile-heading {
+  margin-bottom: 1.4rem;
+}
+
+.profile-eyebrow {
+  margin: 0 0 0.4rem;
+  color: #69ffa7;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.profile-heading h2 {
+  margin: 0;
+  color: #f1fff7;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+}
+
+.profile-heading > p:last-child {
+  margin: 0.45rem 0 0;
+  color: #9ac4ab;
+  font-size: 0.88rem;
+}
+
+.profile-card {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 1px solid rgba(144, 227, 179, 0.18);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(20, 61, 37, 0.78), rgba(10, 33, 20, 0.82));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.profile-role-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(105, 255, 167, 0.2);
+  border-radius: 11px;
+  background: rgba(57, 209, 120, 0.1);
+}
+
+.profile-role-banner > span {
+  color: #b6ffd4;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.profile-role-banner > small {
+  color: #91c3a6;
+  font-size: 0.68rem;
+  text-align: right;
+}
+
+.profile-role-administrador {
+  border-color: rgba(181, 253, 211, 0.22);
+  background: rgba(92, 209, 141, 0.1);
+}
+
+.profile-role-administrador > span {
+  color: #c3ffdc;
+}
+
+.profile-role-medico {
+  border-color: rgba(74, 222, 128, 0.2);
+  background: rgba(22, 101, 52, 0.1);
+}
+
+.profile-role-medico > span {
+  color: #a7f3c1;
+}
+
+.profile-role-usuario {
+  border-color: rgba(105, 255, 167, 0.2);
+}
+
+.profile-role-superusuario > span {
+  color: #8bffbb;
+}
+
+.profile-photo-section {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: 1.8rem;
+}
+
+.profile-photo {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(105, 255, 167, 0.32);
+  border-radius: 50%;
+  color: #83ffb7;
+  background: rgba(57, 209, 120, 0.18);
+  font-size: 2rem;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-controls {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-upload-button,
+.profile-remove-photo,
+.profile-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-upload-button {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(105, 255, 167, 0.3);
+  color: #dfffec;
+  background: rgba(43, 171, 96, 0.24);
+  font-size: 0.82rem;
+}
+
+.profile-upload-button:hover,
+.profile-upload-button:focus-within {
+  background: rgba(43, 171, 96, 0.4);
+}
+
+.profile-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.profile-photo-controls:focus-within .profile-upload-button {
+  outline: 2px solid #55ff9c;
+  outline-offset: 3px;
+}
+
+.profile-photo-controls small {
+  color: #84b297;
+  font-size: 0.72rem;
+}
+
+.profile-remove-photo {
+  padding: 0;
+  border: 0;
+  color: #a9d0b9;
+  background: transparent;
+  font-size: 0.76rem;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.doctor-profile-fields {
+  margin-top: 1.8rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(144, 227, 179, 0.13);
+}
+
+.doctor-profile-fields > header {
+  margin-bottom: 1rem;
+}
+
+.doctor-profile-fields > header h3 {
+  margin: 0;
+  color: #effff6;
+  font-size: 1rem;
+}
+
+.doctor-profile-fields > header > p:last-child {
+  margin: 0.35rem 0 0;
+  color: #9ac4ab;
+  font-size: 0.78rem;
+}
+
+.doctor-profile-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.doctor-profile-grid label {
+  grid-column: span 1;
+}
+
+.doctor-profile-grid input,
+.doctor-profile-grid textarea {
+  grid-column: span 1;
+}
+
+.doctor-profile-grid textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 9px;
+  color: #edfff5;
+  background: rgba(5, 23, 12, 0.6);
+  font: inherit;
+  resize: vertical;
+}
+
+.doctor-profile-grid label[for="doctor-bio"],
+.doctor-profile-grid textarea {
+  grid-column: 1 / -1;
+}
+
+.profile-fields label {
+  margin-top: 0.45rem;
+  color: #c4e5d2;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.profile-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 9px;
+  color: #edfff5;
+  background: rgba(5, 23, 12, 0.6);
+  font: inherit;
+}
+
+.profile-fields input:focus {
+  border-color: rgba(85, 255, 156, 0.65);
+  outline: 2px solid rgba(85, 255, 156, 0.16);
+}
+
+.profile-fields input[readonly] {
+  color: #8fbba1;
+  cursor: not-allowed;
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.4rem;
+}
+
+.profile-save-button {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(85, 255, 156, 0.38);
+  color: #f3fff8;
+  background: linear-gradient(135deg, #28b864, #31f583);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.profile-save-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.profile-error,
+.profile-success {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+}
+
+.profile-error {
+  color: #ff9a9a;
+}
+
+.profile-success {
+  color: #73d5ad;
+}
+
+@media (max-width: 520px) {
+  .profile-role-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-role-banner > small {
+    text-align: left;
+  }
+
+  .profile-photo-section {
+    align-items: flex-start;
+  }
+
+  .profile-photo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .doctor-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-actions,
+  .profile-save-button {
+    width: 100%;
+  }
+}
+
+
+.profile-field-hint { display: block; margin-top: -0.2rem; color: #9bbfab; font-size: 0.74rem; }

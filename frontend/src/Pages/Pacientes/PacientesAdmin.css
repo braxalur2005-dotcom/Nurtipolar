@@ -1,0 +1,23 @@
+.patients-admin-page { width: 100%; max-width: 1280px; margin: 0 auto; color: #edfff5; }
+.patients-admin-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.1rem; }
+.patients-admin-header h2 { margin: 0; color: #f0fff6; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.patients-admin-header p { margin: 0.4rem 0 0; color: #9ac4ab; font-size: 0.86rem; }
+.patients-admin-header .patients-admin-eyebrow { margin: 0 0 0.35rem; color: #69ffa7; font-size: 0.67rem; font-weight: 750; letter-spacing: 0.12em; }
+.patients-admin-header strong { padding: 0.55rem 0.85rem; border: 1px solid rgba(85, 255, 156, 0.28); border-radius: 999px; color: #8bffbb; background: rgba(62, 220, 128, 0.12); font-size: 0.8rem; }
+.patients-admin-search { display: flex; width: min(380px, 100%); height: 42px; align-items: center; gap: 0.7rem; box-sizing: border-box; margin-bottom: 1.1rem; padding: 0 0.9rem; border: 1px solid rgba(133, 201, 164, 0.24); border-radius: 999px; background: rgba(9, 41, 30, 0.72); color: #c4ded0; }
+.patients-admin-search input { width: 100%; padding: 0; border: 0; outline: 0; color: #effaf3; background: transparent; font: inherit; font-size: 0.84rem; }
+.patients-admin-group { margin-bottom: 1rem; padding: 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 18px; background: rgba(5, 39, 27, 0.72); }
+.patients-admin-group-heading { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.9rem; }
+.patients-admin-group-heading > div { flex: 1; min-width: 0; }
+.patients-admin-group-heading h3 { margin: 0; color: #f0fff6; font-size: 1rem; }
+.patients-admin-group-heading span { color: #a8c4b3; font-size: 0.78rem; }
+.patients-admin-group-heading em { color: #8bf0b7; font-size: 0.8rem; font-style: normal; font-weight: 650; }
+.patients-admin-group-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 12px; color: #dcffeb !important; background: linear-gradient(145deg, #39c887, #168359); }
+.patients-admin-table-wrap { overflow-x: auto; }
+.patients-admin-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.patients-admin-table th { padding: 0.55rem 0.7rem; color: #9bcaaf; font-size: 0.72rem; font-weight: 650; text-align: left; border-bottom: 1px solid rgba(103, 199, 144, 0.18); }
+.patients-admin-table td { padding: 0.65rem 0.7rem; color: #dcf0e4; border-bottom: 1px solid rgba(103, 199, 144, 0.08); }
+.patients-admin-chip { padding: 0.18rem 0.6rem; border-radius: 999px; color: #ffd98a; background: rgba(200, 150, 30, 0.2); font-size: 0.72rem; font-weight: 650; }
+.patients-admin-chip.is-done { color: #8bf0b7; background: rgba(30, 136, 80, 0.2); }
+.patients-admin-empty { margin: 0; color: #a8c4b3; font-size: 0.84rem; }
+.patients-admin-error { display: flex; align-items: center; gap: 0.5rem; color: #ff9caa; font-size: 0.84rem; }

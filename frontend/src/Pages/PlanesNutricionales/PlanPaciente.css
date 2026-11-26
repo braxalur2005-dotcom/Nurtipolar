@@ -1,0 +1,81 @@
+.plan-patient-card { display: flex; flex-direction: column; gap: 1.1rem; margin-bottom: 1.2rem; padding: 1.3rem; border: 1px solid rgba(103, 199, 144, 0.22); border-radius: 20px; color: #edfff5; }
+.plan-patient-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; }
+.plan-patient-top .plan-goal-badge { display: inline-flex; align-items: center; gap: 0.4rem; }
+.plan-patient-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; }
+.plan-macro-card { padding: 1.1rem; border: 1px solid rgba(110, 242, 163, 0.16); border-radius: 16px; }
+.plan-macro-card h4 { margin: 0 0 0.9rem; color: #dff7ea; font-size: 0.9rem; }
+.macro-chart { display: flex; flex-direction: column; gap: 0.4rem; }
+.macro-chart-total { margin: 0; color: #cfe5d8; font-size: 0.84rem; }
+.macro-chart-total strong { color: #f4fff9; font-size: 1.2rem; }
+
+/* Barras horizontales de macronutrientes */
+.macro-hbars { display: flex; flex-direction: column; gap: 0.7rem; margin: 0.3rem 0 0; padding: 0; list-style: none; }
+.macro-hbars li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 2.6rem 2.8rem; align-items: center; gap: 0.6rem; font-size: 0.82rem; }
+.macro-hbar-label { color: #cfe5d8; }
+.macro-hbar-track { display: block; height: 12px; overflow: hidden; border-radius: 999px; background: rgba(110, 242, 163, 0.12); }
+.macro-hbar-fill { display: block; height: 100%; border-radius: 999px; }
+.macro-hbar-value { color: #f4fff9; text-align: right; }
+.macro-hbar-grams { color: #9bcaaf; font-size: 0.72rem; text-align: right; }
+@media (max-width: 520px) { .macro-hbars li { grid-template-columns: 5.4rem minmax(0, 1fr) 2.4rem; } .macro-hbar-grams { display: none; } }
+.plan-adherence-ring { display: grid; width: 140px; height: 140px; margin: 0 auto 0.9rem; place-items: center; border-radius: 50%; background: conic-gradient(#86ffbd var(--value, 0%), rgba(110, 242, 163, 0.16) 0); box-shadow: 0 0 24px rgba(110, 242, 163, 0.22); }
+.plan-adherence-ring > div { display: flex; width: 108px; height: 108px; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #0d3321, #06170f); }
+.plan-adherence-ring strong { font-size: 1.7rem; }
+.plan-adherence-ring span { color: #9bcaaf; font-size: 0.7rem; }
+.plan-adherence-note, .plan-dates { display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin: 0.3rem 0 0; color: #cfe5d8; font-size: 0.8rem; text-align: center; }
+.plan-patient-notes { margin: 0; padding: 0.8rem 1rem; border-left: 3px solid #54e99c; border-radius: 0 10px 10px 0; color: #cfe5d8; background: rgba(62, 220, 128, 0.08); font-size: 0.86rem; }
+@media (max-width: 860px) { .plan-patient-grid { grid-template-columns: 1fr; } }
+
+/* Campos de macros en el formulario del nutriólogo */
+.form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+.plans-macro-sum { margin: -0.2rem 0 0; color: #9af4bf; font-size: 0.78rem; }
+.plans-macro-sum.is-invalid { color: #ffb3bf; }
+.plans-modal-error { margin: 0; padding: 0.6rem 0.8rem; border: 1px solid rgba(255, 123, 142, 0.35); border-radius: 10px; color: #ffb3bf; background: rgba(255, 90, 110, 0.1); font-size: 0.82rem; }
+.plan-card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.3rem; }
+.plan-card-actions button { padding: 0.4rem 0.8rem; border: 1px solid rgba(110, 242, 163, 0.3); border-radius: 9px; color: #9af4bf; background: transparent; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.plan-card-actions button.is-danger { border-color: rgba(255, 123, 142, 0.35); color: #ffb3bf; }
+
+/* Lista de planes (nutriólogo) */
+.plans-list { display: flex; flex-direction: column; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.plan-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.3fr) auto; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 16px; }
+.plan-row-main h3 { margin: 0.3rem 0 0.2rem; color: #f4fff9; font-size: 0.98rem; }
+.plan-row-main p { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: #a8c4b3; font-size: 0.8rem; }
+.plan-row-stats { display: flex; flex-direction: column; gap: 0.25rem; color: #cfe5d8; font-size: 0.8rem; }
+.plan-row-stats small { color: #9bbfab; font-size: 0.72rem; }
+.plan-row-progress { display: flex; flex-direction: column; gap: 0.3rem; color: #cfe5d8; font-size: 0.78rem; }
+.plan-row-actions { display: flex; align-items: center; gap: 0.4rem; }
+.plan-row-actions button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(110, 242, 163, 0.32); border-radius: 10px; color: #9af4bf; background: transparent; cursor: pointer; }
+.plan-row-actions button:hover { background: rgba(60, 200, 130, 0.16); }
+.plan-row-actions button.is-danger { border-color: rgba(255, 123, 142, 0.35); color: #ffb3bf; }
+.plan-geb-line { margin: 0; color: #cfe5d8; font-size: 0.78rem; }
+@media (max-width: 860px) { .plan-row { grid-template-columns: 1fr auto; } .plan-row-stats, .plan-row-progress { grid-column: 1 / -1; } }
+
+/* Formularios de plan: campos con fondo verde oscuro (también las indicaciones) */
+.plans-modal-form input,
+.plans-modal-form select,
+.plans-modal-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(110, 242, 163, 0.25);
+  border-radius: 10px;
+  color: #effaf3;
+  background: rgba(3, 24, 14, 0.75);
+  font: inherit;
+  font-size: 0.86rem;
+}
+.plans-modal-form textarea { min-height: 70px; resize: vertical; }
+.plans-modal-form input:focus,
+.plans-modal-form select:focus,
+.plans-modal-form textarea:focus { border-color: #55ff9c; outline: 0; box-shadow: 0 0 0 3px rgba(85, 255, 156, 0.14); }
+.plans-modal-form ::placeholder { color: rgba(155, 202, 175, 0.55); }
+.plans-modal-form label { display: flex; flex-direction: column; gap: 0.35rem; color: #dcf8e8; font-size: 0.82rem; }
+
+/* Calculadora Harris-Benedict */
+.hb-calculator { margin: 0; padding: 0.9rem; border: 1px solid rgba(110, 242, 163, 0.22); border-radius: 14px; background: rgba(62, 220, 128, 0.06); }
+.hb-calculator legend { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0 0.4rem; color: #9af4bf; font-size: 0.8rem; font-weight: 700; }
+.hb-formula { margin: 0 0 0.7rem; color: #b6d3c3; font-size: 0.74rem; line-height: 1.6; }
+.hb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.hb-result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.7rem; color: #cfe5d8; font-size: 0.84rem; }
+.hb-result strong { color: #f4fff9; }
+.hb-result button { padding: 0.45rem 0.8rem; border: 1px solid rgba(110, 242, 163, 0.4); border-radius: 9px; color: #9af4bf; background: transparent; font: inherit; font-size: 0.78rem; cursor: pointer; }
+@media (max-width: 560px) { .hb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

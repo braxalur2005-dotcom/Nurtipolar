@@ -1,0 +1,366 @@
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1.5rem;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(24, 151, 77, 0.32), transparent 38%),
+    radial-gradient(ellipse at 16% 100%, rgba(19, 100, 53, 0.34), transparent 44%),
+    #051009;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* ---- Tarjeta: panel de marca a la izquierda + formulario a la derecha ---- */
+.login-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  box-sizing: border-box;
+  width: min(100%, 880px);
+  overflow: hidden;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 26px;
+  color: #edfff5;
+  background: rgba(8, 31, 20, 0.92);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(95, 240, 173, 0.05);
+}
+
+/* Panel de marca */
+.login-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 2rem;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(4, 28, 18, 0.2) 0%, rgba(4, 28, 18, 0.88) 78%),
+    url('../../Picture/card-art.jpg') 78% center / cover no-repeat;
+}
+
+.login-aside-art {
+  position: relative;
+  display: grid;
+  width: min(100%, 250px);
+  aspect-ratio: 1;
+  align-self: center;
+  place-items: center;
+  margin-bottom: auto;
+}
+
+.login-aside-ring {
+  position: absolute;
+  inset: 2%;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b6ffd2, #2fd685) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 9px rgba(95, 240, 173, 0.7));
+}
+
+.login-aside-art img {
+  position: relative;
+  width: 76%;
+  height: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4));
+}
+
+.login-aside h2 {
+  margin: 0;
+  color: #f4fff9;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.login-aside ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.login-aside li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #c9ead7;
+  font-size: 0.88rem;
+}
+
+.login-aside li svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: #6ef2a3;
+}
+
+/* Formulario */
+.login-main {
+  position: relative;
+  box-sizing: border-box;
+  padding: 2.4rem 2.4rem 2rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(47, 214, 133, 0.1), transparent 45%),
+    transparent;
+}
+
+.login-panel .close-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 10px;
+  color: #c3e5d1;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.login-panel .close-button:hover,
+.login-panel .close-button:focus-visible {
+  border-color: #55ff9c;
+  color: #ffffff;
+  outline: none;
+}
+
+.login-panel .brand-mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(18, 64, 38, 0.65);
+  border: 1.5px solid rgba(85, 255, 156, 0.45);
+  box-shadow: 0 0 20px rgba(45, 230, 105, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.login-panel .brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.login-panel h1 {
+  margin: 1.2rem 0 0.4rem;
+  color: #f4fff9;
+  font-size: 1.75rem;
+}
+
+.login-panel .subtitle {
+  margin: 0 0 1.5rem;
+  color: #9bcaaf;
+  font-size: 0.93rem;
+}
+
+.login-panel .form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.login-panel .flex-column > label {
+  display: block;
+  margin-top: 0.4rem;
+  color: #dcf8e8;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.login-panel .inputForm {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 12px;
+  color: #7fb897;
+  background: rgba(3, 18, 10, 0.6);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.login-panel .inputForm > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.login-panel .inputForm:focus-within {
+  border-color: #55ff9c;
+  color: #6ef2a3;
+  box-shadow: 0 0 0 3px rgba(85, 255, 156, 0.14);
+}
+
+.login-panel .input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #f4fff9;
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.login-panel .input::placeholder {
+  color: rgba(155, 202, 175, 0.55);
+}
+
+.login-panel .password-toggle {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.45rem;
+  border: 0;
+  border-radius: 8px;
+  color: #8fe6b3;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-panel .password-toggle:hover {
+  color: #ffffff;
+  background: rgba(110, 242, 163, 0.1);
+}
+
+.login-panel .button-submit {
+  width: 100%;
+  height: 50px;
+  margin-top: 0.9rem;
+  border: 0;
+  border-radius: 12px;
+  color: #04170d;
+  background: linear-gradient(110deg, #74edac, #2fd685);
+  box-shadow: 0 10px 24px rgba(47, 214, 133, 0.28);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.login-panel .button-submit:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(47, 214, 133, 0.4);
+  transform: translateY(-1px);
+}
+
+.login-panel .button-submit:disabled {
+  cursor: wait;
+  filter: grayscale(0.4);
+  opacity: 0.7;
+  transform: none;
+}
+
+.login-panel .button-submit:focus-visible,
+.login-panel .password-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.login-panel .login-error {
+  margin: 0.3rem 0 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(255, 123, 142, 0.35);
+  border-radius: 10px;
+  color: #ffb3bf;
+  background: rgba(255, 90, 110, 0.1);
+  font-size: 0.85rem;
+}
+
+.login-panel .login-switch {
+  margin: 1.3rem 0 0;
+  color: #9bcaaf;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.login-panel .login-switch button {
+  padding: 0;
+  border: 0;
+  color: #6ef2a3;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-panel .login-switch button:hover,
+.login-panel .login-switch button:focus-visible {
+  color: #ffffff;
+  outline: none;
+  text-decoration: underline;
+}
+
+/* Tablet y móvil: el panel de marca pasa a una franja superior compacta */
+@media (max-width: 760px) {
+  .login-panel {
+    grid-template-columns: 1fr;
+    width: min(100%, 460px);
+  }
+
+  .login-aside {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .login-aside-art {
+    width: 70px;
+    margin: 0;
+    flex: 0 0 70px;
+  }
+
+  .login-aside h2 {
+    font-size: 1.05rem;
+  }
+
+  .login-aside ul {
+    display: none;
+  }
+
+  .login-main {
+    padding: 1.6rem 1.4rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-overlay {
+    padding: 0.75rem;
+  }
+
+  .login-panel h1 {
+    font-size: 1.5rem;
+  }
+}
+
+
+/* Mensaje tras enviar la solicitud de registro */
+.login-panel .request-sent { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding-top: 0.4rem; }
+.login-panel .request-sent-icon { display: grid; width: 56px; height: 56px; margin: 0.6rem 0 0.4rem; place-items: center; border-radius: 50%; color: #04170d; background: linear-gradient(135deg, #74edac, #2fd685); box-shadow: 0 0 26px rgba(47, 214, 133, 0.45); }
+.login-panel .request-sent-icon svg { width: 30px; height: 30px; }
+.login-panel .request-sent h1 { margin: 0.6rem 0 0.5rem; color: #6ef2a3; font-size: 1.8rem; }
+.login-panel .request-sent-subtitle { margin: 0 0 1.4rem; color: #8fe6b3; font-size: 1.02rem; line-height: 1.5; }
+.login-panel .request-sent .button-submit { margin-top: 0.4rem; }

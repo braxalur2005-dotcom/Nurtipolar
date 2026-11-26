@@ -1,0 +1,24 @@
+.requests-page { width: 100%; max-width: 1280px; margin: 0 auto; color: #edfff5; }
+.requests-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; margin: 0.4rem 0 1.1rem; }
+.requests-search { display: flex; width: min(420px, 100%); height: 42px; align-items: center; gap: 0.7rem; box-sizing: border-box; padding: 0 0.9rem; border: 1px solid rgba(133, 201, 164, 0.24); border-radius: 999px; background: rgba(9, 41, 30, 0.72); color: #c4ded0; }
+.requests-search svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.requests-search input { width: 100%; padding: 0; border: 0; outline: 0; color: #effaf3; background: transparent; font: inherit; font-size: 0.84rem; }
+.requests-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.requests-list { display: flex; flex-direction: column; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.request-row { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 1.6fr) auto; align-items: center; gap: 1rem; padding: 0.95rem 1.1rem; border: 1px solid rgba(103, 199, 144, 0.2); border-radius: 16px; }
+.request-avatar { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; color: #dcffeb; background: linear-gradient(145deg, #39c887, #168359); }
+.request-main { display: flex; min-width: 0; flex-direction: column; gap: 0.15rem; }
+.request-type { color: #69ffa7; font-size: 0.68rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+.request-main h3 { margin: 0; color: #f4fff9; font-size: 0.98rem; }
+.request-main p { overflow: hidden; margin: 0; color: #a8c4b3; font-size: 0.8rem; text-overflow: ellipsis; }
+.request-main .request-notes { color: #cfe5d8; font-style: italic; }
+.request-info { display: flex; flex-direction: column; gap: 0.2rem; color: #cfe5d8; font-size: 0.8rem; }
+.request-info small { color: #9bbfab; font-size: 0.72rem; }
+.request-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+.request-status { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+.request-status.status-pendiente { color: #ffd98a; background: rgba(200, 150, 30, 0.2); }
+.request-status.status-completada { color: #8bf0b7; background: rgba(30, 136, 80, 0.22); }
+.request-actions button { padding: 0.5rem 0.9rem; border: 1px solid rgba(110, 242, 163, 0.4); border-radius: 10px; color: #9af4bf; background: transparent; font: inherit; font-size: 0.78rem; font-weight: 650; cursor: pointer; }
+.request-actions button:hover { background: rgba(60, 200, 130, 0.16); }
+.requests-empty { margin: 0; color: #a8c4b3; font-size: 0.86rem; }
+@media (max-width: 860px) { .request-row { grid-template-columns: auto 1fr; } .request-info, .request-actions { grid-column: 1 / -1; align-items: flex-start; } }
