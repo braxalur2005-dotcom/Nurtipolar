@@ -4,7 +4,7 @@
   "icons": [
     {
       "src": "nutripolar-icon.png",
-      "sizes": "270x285",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
