@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NutriPolar</string>
+    <string name="title_activity_main">NutriPolar</string>
+    <string name="package_name">com.nutripolar.app</string>
+    <string name="custom_url_scheme">com.nutripolar.app</string>
+</resources>

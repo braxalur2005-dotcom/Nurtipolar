@@ -1,0 +1,10 @@
+node_modules/
+dist/
+frontend/build/
+android/.gradle/
+android/app/build/
+ios/App/Pods/
+ios/DerivedData/
+.env
+.env.*
+!.env.example

@@ -14,7 +14,7 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import otterAppleImage from '../../Picture/nutria-manzana.webp';
+import otterAppleImage from '../../Picture/nutripolar-complementary-transparent.png';
 import bowlImage from '../../Picture/bowl-chia.webp';
 import { getConsultas, getFoods, getPlans } from '../Login/clinicalApi.js';
 import MacroChart from '../../../Pages/PlanesNutricionales/MacroChart.js';
@@ -60,33 +60,10 @@ const patientFields = [
   'conclusionPlan',
 ];
 
-// Ilustración del hero: nutria con manzana, anillo verde completo a su alrededor
-// (la mitad de atrás va detrás de la nutria y la de adelante, delante) y un corazón con latido.
 function HeroOtter() {
   return (
     <div className="hero-otter" aria-hidden="true">
-      <svg className="hero-otter-ring hero-otter-ring-back" viewBox="0 0 400 400" focusable="false">
-        <defs>
-          <linearGradient id="heroRingGradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#b6ffd2" />
-            <stop offset="1" stopColor="#2fd685" />
-          </linearGradient>
-        </defs>
-        <g transform="rotate(-12 200 200)">
-          <ellipse cx="200" cy="200" rx="184" ry="166" fill="none" stroke="url(#heroRingGradient)" strokeWidth="3" strokeDasharray="1 0" pathLength="100" strokeOpacity="0.55" />
-        </g>
-      </svg>
-      <img className="hero-otter-img" src={otterAppleImage} alt="" width="326" height="300" fetchPriority="high" decoding="async" />
-      <svg className="hero-otter-ring hero-otter-ring-front" viewBox="0 0 400 400" focusable="false">
-        <g transform="rotate(-12 200 200)">
-          <path d="M 12 200 A 184 166 0 0 0 388 200" fill="none" stroke="url(#heroRingGradient)" strokeWidth="4" strokeLinecap="round" />
-          <path d="M 12 200 A 184 166 0 0 0 388 200" fill="none" stroke="#9dffc6" strokeWidth="9" strokeLinecap="round" strokeOpacity="0.22" />
-        </g>
-      </svg>
-      <svg className="hero-otter-heart" viewBox="0 0 64 64" focusable="false">
-        <path d="M32 55 C 10 40 4 26 11 16 C 17 8 28 10 32 19 C 36 10 47 8 53 16 C 60 26 54 40 32 55 Z" fill="rgba(47,214,133,0.16)" stroke="#5ff0ad" strokeWidth="2.4" strokeLinejoin="round" />
-        <polyline points="9,33 22,33 26,25 31,42 36,28 39,33 55,33" fill="none" stroke="#d9ffe9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <img className="hero-otter-img" src={otterAppleImage} alt="" width="1152" height="768" fetchPriority="high" decoding="async" />
     </div>
   );
 }
@@ -487,7 +464,10 @@ function Dashboard() {
             <p>{isDoctor
               ? 'Comprometidos con una nutrición equilibrada y un estilo de vida saludable.'
               : 'Cuida tu salud con información y hábitos que te acompañan cada día.'}</p>
-            <Link className="btn-primary" to={dashboardAction.to}>
+            <Link
+              className={`btn-primary${dashboardAction.to === '/expediente-medico' ? ' is-completing-record' : ''}`}
+              to={dashboardAction.to}
+            >
               <FiBarChart2 aria-hidden="true" />
               {dashboardAction.label} <span aria-hidden="true">→</span>
             </Link>

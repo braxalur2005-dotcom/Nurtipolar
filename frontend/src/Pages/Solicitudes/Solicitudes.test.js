@@ -4,6 +4,7 @@ import Solicitudes from './Solicitudes.js';
 import {
   completeSolicitud,
   createSolicitud,
+  getAvailableDoctors,
   getAdminMedicalRecords,
   getSolicitudes,
 } from '../../Assets/Components/Login/authStore.js';
@@ -12,6 +13,7 @@ jest.mock('react-router-dom', () => ({ useOutletContext: jest.fn() }));
 jest.mock('../../Assets/Components/Login/authStore.js', () => ({
   completeSolicitud: jest.fn(),
   createSolicitud: jest.fn(),
+  getAvailableDoctors: jest.fn(),
   getAdminMedicalRecords: jest.fn(),
   getSolicitudes: jest.fn(),
 }));
@@ -85,4 +87,24 @@ test('a doctor can request that a patient account be added, but cannot complete 
   await waitFor(() => expect(createSolicitud).toHaveBeenCalledWith(expect.objectContaining({
     name: 'Carla Nueva', email: 'carla@ejemplo.com', phone: '5512345678',
   })));
+});
+
+test('a patient can request reassignment to another doctor from the existing requests page', async () => {
+  useOutletContext.mockReturnValue({ user: { id: 'p1', name: 'Ana Paciente', role: 'usuario' } });
+  getAvailableDoctors.mockResolvedValue([{ id: 'd2', name: 'Dr. Nuevo' }]);
+  createSolicitud.mockResolvedValue({});
+  render(<Solicitudes />);
+
+  fireEvent.click(await screen.findByRole('button', { name: /solicitar reasignación/i }));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText('Nutriólogo propuesto'), { target: { value: 'd2' } });
+  fireEvent.change(within(dialog).getByLabelText('Motivo (opcional)'), { target: { value: 'Cambio de horario' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Enviar solicitud' }));
+
+  await waitFor(() => expect(createSolicitud).toHaveBeenCalledWith({
+    type: 'reasignacion',
+    doctorId: 'd2',
+    notes: 'Cambio de horario',
+  }));
+  expect(await screen.findByText(/Administración revisará el cambio de nutriólogo/)).toBeInTheDocument();
 });

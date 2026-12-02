@@ -247,6 +247,79 @@
   opacity: 0.6;
 }
 
+.patients-reassignment-modal {
+  min-height: auto;
+  width: min(100%, 680px);
+  align-self: center;
+  justify-self: center;
+  padding-top: 3.5rem;
+  border-radius: 18px;
+}
+
+.patients-modal-backdrop.is-reassignment {
+  place-items: center;
+  padding: 1rem;
+}
+
+.patients-reassignment-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.patients-reassignment-form label {
+  display: grid;
+  gap: 0.4rem;
+  color: #c9ecd8;
+  font-size: 0.82rem;
+}
+
+.patients-reassignment-form select,
+.patients-reassignment-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(144, 227, 179, 0.2);
+  border-radius: 10px;
+  color: #edfff5;
+  background: #102e1c;
+  font: inherit;
+}
+
+.patients-reassignment-form option {
+  color: #edfff5;
+  background: #102e1c;
+}
+
+.patients-reassignment-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.patients-reassignment-actions button {
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(110, 242, 163, 0.28);
+  border-radius: 9px;
+  color: #d3e6dc;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.patients-reassignment-actions button[type="submit"] {
+  border-color: transparent;
+  color: #07351f;
+  background: #55e994;
+  font-weight: 700;
+}
+
+.patients-reassignment-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .patients-empty {
   margin: 0;
   padding: 2rem 1rem;

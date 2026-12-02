@@ -27,6 +27,7 @@ const PATIENT_SECTIONS = [
   'alimentos',
   'consultas',
   'calendario',
+  'solicitudes',
   'perfil',
   'configuracion',
 ];

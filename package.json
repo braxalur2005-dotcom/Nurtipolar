@@ -1,0 +1,50 @@
+{
+  "name": "nutripolar",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm --prefix backend start\" \"npm --prefix frontend start\"",
+    "desktop:dev": "concurrently -k -n API,WEB,APP \"npm --prefix backend start\" \"npm --prefix frontend start\" \"wait-on http://localhost:3000/Nurtipolar/ http://localhost:5000/api/health && electron . --dev\"",
+    "desktop:build": "node scripts/build-target.cjs desktop",
+    "desktop:package": "npm run desktop:build && electron-builder --win nsis",
+    "mobile:build": "node scripts/build-target.cjs mobile",
+    "mobile:sync": "npm run mobile:build && cap sync",
+    "android:open": "npm run mobile:sync && cap open android",
+    "android:build": "npm run mobile:sync && cap build android",
+    "ios:open": "npm run mobile:sync && cap open ios",
+    "ios:build": "npm run mobile:sync && cap build ios"
+  },
+  "build": {
+    "appId": "com.nutripolar.desktop",
+    "productName": "NutriPolar",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/build/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "concurrently": "^9.2.1",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "gh-pages": "^6.3.0",
+    "wait-on": "^8.0.3"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.0.0"
+  }
+}

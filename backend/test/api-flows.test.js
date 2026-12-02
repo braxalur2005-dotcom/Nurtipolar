@@ -479,7 +479,7 @@ describe("flujos entre roles", { skip: !TEST_MONGO_URI && "define TEST_MONGO_URI
     assert.ok(approved.folio);
     assert.ok(await hasNotification("nuevo", "cuenta fue aprobada"));
     assert.ok(await hasNotification("doctor2", "Nuevo paciente asignado"));
-    assert.equal((await api("nuevo", "GET", "/api/solicitudes")).status, 403);
+    assert.equal((await api("nuevo", "GET", "/api/solicitudes")).body.solicitudes.length, 1);
     // El nutriólogo ve la solicitud completada de su paciente
     assert.equal((await api("doctor2", "GET", "/api/solicitudes")).body.solicitudes.length, 1);
   });
@@ -521,5 +521,31 @@ describe("flujos entre roles", { skip: !TEST_MONGO_URI && "define TEST_MONGO_URI
     });
     assert.deepEqual(stored, patientEmails);
     assert.ok(!stored.some((email) => /^(admin|doctor|super)/.test(email)));
+  });
+
+  test("paciente y administración completan una solicitud de reasignación", async () => {
+    const request = await api("nuevo", "POST", "/api/solicitudes", {
+      type: "reasignacion",
+      doctorId: ids.doctor,
+      notes: "Solicita otro horario",
+    });
+    assert.equal(request.status, 201);
+    assert.equal(request.body.solicitud.type, "reasignacion");
+    assert.equal(request.body.solicitud.doctor.id, ids.doctor2);
+    assert.equal(request.body.solicitud.requestedDoctor.id, ids.doctor);
+    assert.equal((await api("nuevo", "POST", "/api/solicitudes", {
+      type: "reasignacion",
+      doctorId: ids.doctor,
+    })).status, 409);
+    assert.ok(await hasNotification("admin", "Solicitud de reasignación"));
+
+    const completed = await api("admin", "PATCH", `/api/solicitudes/${request.body.solicitud.id}/complete`, {
+      doctorId: ids.doctor,
+    });
+    assert.equal(completed.status, 200);
+    assert.equal(completed.body.solicitud.status, "Completada");
+    assert.equal(completed.body.solicitud.doctor.id, ids.doctor);
+    assert.ok(await hasNotification("nuevo", "Tu nutriólogo fue reasignado"));
+    assert.ok(await hasNotification("doctor", "Nuevo paciente asignado"));
   });
 });

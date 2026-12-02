@@ -8,6 +8,7 @@ jest.mock('react-router-dom', () => ({
 
 const patientSummary = {
   id: 'record-1',
+  userId: 'patient-1',
   folio: 'POL-TEST-1',
   name: 'Laura Paciente',
   email: 'laura@ejemplo.com',
@@ -71,6 +72,12 @@ beforeEach(() => {
     }
     if (url.endsWith('/report-lock')) {
       return jsonResponse(200, { notified: true });
+    }
+    if (url.endsWith('/api/solicitudes/doctors')) {
+      return jsonResponse(200, { doctors: [{ id: 'doctor-2', name: 'Dr. Otro' }] });
+    }
+    if (url.endsWith('/api/solicitudes') && options.method === 'POST') {
+      return jsonResponse(201, { solicitud: { id: 'request-1' } });
     }
     if (url.endsWith('/api/doctor/patients')) {
       return jsonResponse(200, { patients: [{ ...patientSummary, loginLocked: global.__lockedPatient === true }] });
@@ -203,4 +210,26 @@ test('a locked patient account can only be reported to administration, never unl
   expect(await screen.findByText(/Avisaste al administrador y al superusuario/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Avisar al administrador/ })).toBeDisabled();
   global.__lockedPatient = false;
+});
+
+test('a doctor can request reassignment of a patient from the patient directory', async () => {
+  render(<Pacientes />);
+
+  await screen.findByText('Laura Paciente');
+  fireEvent.click(screen.getByRole('button', { name: 'Solicitar reasignación de Laura Paciente' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Solicitar reasignación' });
+  fireEvent.change(within(dialog).getByLabelText('Nutriólogo propuesto'), { target: { value: 'doctor-2' } });
+  fireEvent.change(within(dialog).getByLabelText('Motivo (opcional)'), { target: { value: 'Disponibilidad de horario' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Enviar solicitud' }));
+
+  await waitFor(() => {
+    const request = global.fetch.mock.calls.find(([url, options]) => url.endsWith('/api/solicitudes') && options.method === 'POST');
+    expect(JSON.parse(request[1].body)).toEqual({
+      type: 'reasignacion',
+      patientId: 'patient-1',
+      doctorId: 'doctor-2',
+      notes: 'Disponibilidad de horario',
+    });
+  });
+  expect(await screen.findByText(/Se envió la solicitud para reasignar a Laura Paciente/)).toBeInTheDocument();
 });

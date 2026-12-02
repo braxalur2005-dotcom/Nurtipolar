@@ -472,7 +472,7 @@
   }
 
   .nav-link.active {
-    box-shadow: inset 0 -3px #55ff9c;
+    box-shadow: inset 0 -3px #C3C385;
   }
 
   .topbar {
@@ -530,7 +530,7 @@
 .brand-logo {
   display: block;
   width: 100%;
-  max-width: 190px;
+  max-width: 210px;
   height: auto;
   object-fit: contain;
 }
@@ -566,7 +566,7 @@
 }
 
 .nav-link.active {
-  box-shadow: inset 3px 0 #5ff0ad, 0 7px 20px rgba(0, 0, 0, 0.14);
+  box-shadow: inset 3px 0 #C3C385, 0 7px 20px rgba(0, 0, 0, 0.14);
 }
 
 .nav-link.active svg {
@@ -836,7 +836,7 @@
   }
 
   .nav-link.active {
-    box-shadow: inset 0 -3px #5ff0ad;
+    box-shadow: inset 0 -3px #C3C385;
   }
 
   .topbar {
@@ -874,19 +874,19 @@
 
 .topbar-brand {
   display: flex;
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
   align-items: center;
   box-sizing: border-box;
   justify-content: center;
-  border-right: 1px solid rgba(91, 220, 158, 0.23);
+  border-right: 0;
 }
 
 .brand-logo {
-  width: 72px;
-  max-width: 72px;
-  max-height: 76px;
+  width: 80px;
+  max-width: 80px;
+  max-height: 82px;
   object-fit: contain;
   object-position: center;
 }
@@ -916,8 +916,8 @@
 }
 
 .sidebar-toggle svg {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
 }
 
 .patient-search {
@@ -1359,11 +1359,32 @@ body,
    - Sin icono de menú (las tres rayas).
    ===================================================================== */
 @media (max-width: 1024px) {
-  .layout-shell { height: auto; min-height: 100vh; overflow: visible; }
-  .layout-shell .layout-body { display: block; overflow: visible; }
-  .layout-shell .main-panel { overflow: visible; min-height: 0; }
-  .layout-shell .content { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
-  .layout-shell.nav-many .content { padding-bottom: calc(8.6rem + env(safe-area-inset-bottom)); }
+  .layout-shell {
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .layout-shell .topbar { flex: 0 0 auto; }
+  .layout-shell .layout-body {
+    display: block;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  }
+  .layout-shell.nav-many .layout-body {
+    padding-bottom: calc(8.6rem + env(safe-area-inset-bottom));
+  }
+  .layout-shell .main-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .layout-shell .content { padding-bottom: 1.5rem; }
 
   /* Barra superior */
   .layout-shell .topbar { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.75rem; }
@@ -1373,7 +1394,9 @@ body,
   .layout-shell .topbar-actions { display: flex; align-items: center; gap: 0.3rem; margin-left: auto; }
   .layout-shell .user-identity { display: none; }
   .layout-shell .user-menu { gap: 0; padding: 0; }
-  .layout-shell .topbar .patient-search { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; margin: 0 0.25rem; }
+  .layout-shell .topbar { flex-wrap: nowrap; }
+  .layout-shell .topbar .patient-search { flex: 1 1 0; width: 0; min-width: 80px; max-width: none; margin: 0 0.25rem; }
+  .layout-shell .topbar .patient-search input { min-width: 0; }
 
   /* Menú fijo abajo */
   .layout-shell .sidebar,
@@ -1385,11 +1408,14 @@ body,
     left: 0;
     z-index: 50;
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-content: center;
     justify-content: center;
     gap: 0.15rem;
     width: 100%;
+    flex: none;
+    min-height: 0;
     height: auto;
     max-height: none;
     box-sizing: border-box;
@@ -1410,13 +1436,13 @@ body,
 
   .layout-shell .sidebar .nav-link {
     display: flex;
-    flex: 1 1 48px;
+    flex: 1 1 40px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.15rem;
     width: auto;
-    min-width: 44px;
+    min-width: 38px;
     max-width: 78px;
     min-height: 46px;
     margin: 0;
@@ -1453,5 +1479,395 @@ body,
     clip: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+.layout-shell {
+  background: #F6EDDC;
+  color: #153322;
+}
+
+.layout-shell .main-panel,
+.layout-shell .content {
+  background: #F6EDDC;
+}
+
+.layout-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  flex: 0 0 auto;
+  border-bottom: 0;
+  background: #F6EDDC;
+  color: #153322;
+}
+
+.layout-shell .topbar h1,
+.layout-shell .topbar .user-role-label,
+.layout-shell .topbar .user-menu-trigger,
+.layout-shell .topbar .user-menu-chevron,
+.layout-shell .topbar .notification-button,
+.layout-shell .topbar .sidebar-toggle {
+  color: #153322;
+}
+
+.layout-shell .content :is(h1, h2, h3, h4, p, span, small, label, li, th, td):not(
+  [class*="card"] *,
+  [class*="panel"] *,
+  .request-row *,
+  .patients-admin-group *,
+  .calendar-agenda *,
+  .users-access-denied *,
+  [class*="error"],
+  [class*="status"],
+  [class*="warning"],
+  [class*="success"],
+  [class*="chip"],
+  [class*="badge"],
+  [class*="eyebrow"],
+  [class*="pill"]
+) {
+  color: #153322;
+}
+
+@media (min-width: 1025px) {
+  .layout-shell .topbar {
+    background:
+      linear-gradient(180deg, rgba(1, 28, 20, 0.98), rgba(0, 20, 15, 0.98)) left top / 258px 100% no-repeat,
+      #F6EDDC;
+    box-shadow: 0 1px 0 rgba(60, 144, 127, 0.14);
+  }
+
+  .layout-shell.sidebar-collapsed .topbar {
+    background-size: 78px 100%, auto;
+  }
+
+  .layout-shell .topbar .sidebar-toggle {
+    color: #f4fff8;
+  }
+
+  .layout-shell .topbar .help-button {
+    color: #153322;
+  }
+}
+
+.layout-shell .sidebar .nav-link.active {
+  border-color: #C3C385;
+  background: #C3C385;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  color: #153322;
+}
+
+.layout-shell .sidebar .nav-link.active svg {
+  color: #153322;
+  filter: none;
+}
+
+.layout-shell .topbar .user-name.is-guest {
+  color: #153322;
+}
+
+.layout-shell .topbar .user-role-label {
+  color: #5B6944;
+}
+
+.layout-shell .topbar .notification-button,
+.layout-shell .topbar .notification-button:hover,
+.layout-shell .topbar .notification-button:focus-visible {
+  color: #153322;
+}
+
+.layout-shell .topbar .notification-badge {
+  border-color: #F6EDDC;
+  background: #3C907F;
+  color: #ffffff;
+}
+
+.layout-shell .topbar .help-button {
+  color: #153322;
+}
+
+.layout-shell .sidebar .nav-link:not(.active):hover,
+.layout-shell .sidebar .nav-link:not(.active):focus-visible {
+  border-color: rgba(195, 195, 133, 0.3);
+  background: rgba(195, 195, 133, 0.16);
+  color: #ffffff;
+}
+
+.layout-shell .sidebar .nav-link:not(.active):hover svg,
+.layout-shell .sidebar .nav-link:not(.active):focus-visible svg {
+  color: #C3C385;
+}
+
+.layout-shell .topbar .patient-search {
+  border-color: #3C907F;
+  background: #FFF9EF;
+  color: #0D2410;
+}
+
+.layout-shell .topbar .patient-search svg,
+.layout-shell .topbar .patient-search input {
+  color: #0D2410;
+}
+
+.layout-shell .topbar .patient-search input::placeholder {
+  color: #878B66;
+}
+
+.layout-shell :is(
+  .user-dropdown,
+  .notification-panel,
+  .patient-search-results,
+  .help-panel,
+  .password-change-panel
+) {
+  border-color: #3C907F;
+  background-color: #F6EDDC;
+  color: #0D2410;
+  box-shadow: 0 16px 40px rgba(13, 36, 16, 0.18);
+}
+
+.layout-shell :is(
+  .user-dropdown-heading strong,
+  .user-dropdown-heading span,
+  .user-dropdown-link,
+  .notification-panel header,
+  .notification-panel li a,
+  .notification-text strong,
+  .notification-text small,
+  .notification-empty,
+  .patient-search-results button,
+  .patient-search-results small,
+  .patient-search-note,
+  .help-panel h2,
+  .help-panel h3,
+  .help-panel p,
+  .help-panel strong,
+  .help-panel small,
+  .help-faq li > button,
+  .password-change-panel,
+  .password-change-panel h2,
+  .password-change-panel label,
+  .password-change-panel > p,
+  .password-change-guidance
+) {
+  color: #0D2410;
+}
+
+.layout-shell :is(
+  .user-dropdown-link,
+  .notification-panel li a,
+  .patient-search-results button,
+  .help-option
+) {
+  background: rgba(195, 195, 133, 0.14);
+}
+
+.layout-shell :is(
+  .user-dropdown-link:hover,
+  .user-dropdown-link:focus-visible,
+  .notification-panel li a:hover,
+  .notification-panel li a:focus-visible,
+  .patient-search-results button:hover,
+  .patient-search-results button:focus-visible,
+  .help-option:hover,
+  .help-option:focus-visible,
+  .help-faq li > button:hover,
+  .help-faq li > button:focus-visible
+) {
+  background: rgba(195, 195, 133, 0.3);
+}
+
+.layout-shell :is(
+  .user-dropdown-link svg,
+  .notification-panel svg,
+  .patient-search-results svg,
+  .help-panel svg,
+  .password-change-panel svg
+) {
+  color: #7C8449;
+}
+
+.layout-shell .user-dropdown-heading .user-role-badge {
+  border-color: #3C907F;
+  background: #CAC687;
+  color: #0D2410;
+}
+
+.layout-shell .password-change-panel input {
+  border-color: #3C907F;
+  background: #FFF9EF;
+  color: #0D2410;
+}
+
+.layout-shell .password-change-panel input:focus {
+  border-color: #667942;
+  outline-color: rgba(102, 121, 66, 0.18);
+}
+
+.layout-shell .password-change-panel form > button {
+  border: 0;
+  background: #667942;
+  color: #ffffff;
+}
+
+.layout-shell .password-change-panel .password-eye-field button {
+  background: transparent;
+  color: #7C8449;
+}
+
+.layout-shell .password-change-panel .password-eye-field button:hover,
+.layout-shell .password-change-panel .password-eye-field button:focus-visible {
+  background: rgba(195, 195, 133, 0.3);
+  color: #0D2410;
+}
+
+@media (min-width: 1025px) {
+  .layout-shell:not(.sidebar-collapsed) .topbar .topbar-brand {
+    margin-left: 0.7rem;
+  }
+
+  .layout-shell:not(.sidebar-collapsed) .topbar .sidebar-toggle {
+    position: relative;
+    margin-left: 3.2rem;
+    margin-right: 2.3rem;
+    color: #E8F5EF;
+  }
+
+  .layout-shell:not(.sidebar-collapsed) .topbar .sidebar-toggle:hover,
+  .layout-shell:not(.sidebar-collapsed) .topbar .sidebar-toggle:focus-visible {
+    color: #C3C385;
+    background: rgba(195, 195, 133, 0.16);
+  }
+
+  .layout-shell:not(.sidebar-collapsed) .topbar .sidebar-toggle::before {
+    content: "";
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    width: 1px;
+    height: 26px;
+    transform: translateY(-50%);
+    background: rgba(225, 237, 229, 0.18);
+    pointer-events: none;
+  }
+
+  .layout-shell.sidebar-collapsed .topbar {
+    gap: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .layout-shell.sidebar-collapsed .topbar .topbar-brand {
+    width: 60px;
+    height: 64px;
+    flex-basis: 60px;
+  }
+
+  .layout-shell.sidebar-collapsed .topbar .brand-logo {
+    width: 60px;
+    max-width: 60px;
+    max-height: 64px;
+  }
+
+  .layout-shell.sidebar-collapsed .topbar .sidebar-toggle,
+  .layout-shell.sidebar-collapsed .topbar .help-button {
+    color: #153322;
+  }
+
+  .layout-shell .content :is(h1, h2, h3, h4, h5, h6, p, span, small, label, li, th, td, strong, em, a, button, output, time, legend, dt, dd) {
+    color: #0D2410 !important;
+  }
+
+  .layout-shell .content .reference-dashboard .hero-content h2 {
+    color: #0D2410 !important;
+  }
+
+  .layout-shell .content .reference-dashboard .hero-content h2 span {
+    color: #7D8452 !important;
+  }
+}
+
+.layout-shell .topbar-actions .notification-button,
+.layout-shell .topbar-actions .notification-button:hover,
+.layout-shell .topbar-actions .notification-button:focus-visible {
+  color: #153322;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.layout-shell .topbar-actions .notification-button:hover,
+.layout-shell .topbar-actions .notification-button:focus-visible {
+  background: rgba(202, 198, 135, 0.24);
+}
+
+.layout-shell .topbar-actions .notification-button:disabled {
+  opacity: 0.65;
+}
+
+.layout-shell .topbar-actions .notification-button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+.layout-shell .topbar-actions .help-button {
+  color: #153322;
+  background: transparent;
+}
+
+.layout-shell .topbar-actions .help-button:hover,
+.layout-shell .topbar-actions .help-button:focus-visible {
+  background: rgba(202, 198, 135, 0.24);
+  color: #0D2410;
+}
+
+.layout-shell .topbar-actions {
+  gap: 0.55rem;
+}
+
+.layout-shell .topbar .user-avatar {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(102, 121, 66, 0.35);
+  color: #3E4C22;
+  background: #D5D29A;
+  box-shadow: 0 4px 12px rgba(60, 144, 127, 0.12);
+}
+
+.layout-shell .topbar .user-avatar svg {
+  width: 22px;
+  height: 22px;
+  color: #3E4C22;
+  stroke-width: 1.9;
+}
+
+.layout-shell .topbar-brand-picture {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout-shell.sidebar-collapsed .topbar .brand-logo {
+  width: 68px;
+  max-width: 68px;
+  max-height: 68px;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 1024px) {
+  .layout-shell .topbar-brand {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+  }
+
+  .layout-shell .topbar .brand-logo {
+    width: 60px;
+    max-width: 60px;
+    height: 60px;
+    max-height: 60px;
   }
 }

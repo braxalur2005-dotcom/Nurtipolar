@@ -8,6 +8,7 @@ import {
   FiEye,
   FiBell,
   FiPlus,
+  FiRefreshCw,
   FiSearch,
   FiTrash2,
   FiUsers,
@@ -15,7 +16,9 @@ import {
 } from 'react-icons/fi';
 import {
   createDoctorPatient,
+  createSolicitud,
   deleteDoctorPatient,
+  getAvailableDoctors,
   getDoctorPatient,
   getDoctorPatients,
   reportLockedPatient,
@@ -99,6 +102,12 @@ function PacientesMedico() {
   const [isSaving, setIsSaving] = useState(false);
   const [deletingPatientId, setDeletingPatientId] = useState('');
   const [temporaryPassword, setTemporaryPassword] = useState('');
+  const [reassignmentPatient, setReassignmentPatient] = useState(null);
+  const [availableDoctors, setAvailableDoctors] = useState([]);
+  const [requestedDoctorId, setRequestedDoctorId] = useState('');
+  const [reassignmentNotes, setReassignmentNotes] = useState('');
+  const [isLoadingDoctors, setIsLoadingDoctors] = useState(false);
+  const [isRequestingReassignment, setIsRequestingReassignment] = useState(false);
   const isDoctor = user?.role === 'medico';
 
   useEffect(() => {
@@ -282,6 +291,47 @@ function PacientesMedico() {
     }
   }
 
+  async function openReassignmentRequest(patient) {
+    setError('');
+    setReassignmentPatient(patient);
+    setRequestedDoctorId('');
+    setReassignmentNotes('');
+    setIsLoadingDoctors(true);
+    try {
+      const result = await getAvailableDoctors();
+      const otherDoctors = result.filter((doctor) => doctor.id !== user.id);
+      setAvailableDoctors(otherDoctors);
+      setRequestedDoctorId(otherDoctors[0]?.id || '');
+    } catch (requestError) {
+      setReassignmentPatient(null);
+      setError(requestError.message || 'No se pudieron cargar los nutriólogos disponibles.');
+    } finally {
+      setIsLoadingDoctors(false);
+    }
+  }
+
+  async function handleReassignmentRequest(event) {
+    event.preventDefault();
+    if (!reassignmentPatient || !requestedDoctorId) return;
+    setError('');
+    setNotice('');
+    setIsRequestingReassignment(true);
+    try {
+      await createSolicitud({
+        type: 'reasignacion',
+        patientId: reassignmentPatient.userId,
+        doctorId: requestedDoctorId,
+        notes: reassignmentNotes,
+      });
+      setNotice(`Se envió la solicitud para reasignar a ${reassignmentPatient.name}. Administración revisará el cambio.`);
+      setReassignmentPatient(null);
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo enviar la solicitud de reasignación.');
+    } finally {
+      setIsRequestingReassignment(false);
+    }
+  }
+
   function renderClinicalField(field, value, onChange, disabled = false) {
     const id = `patient-${field.key}`;
     return (
@@ -431,6 +481,12 @@ function PacientesMedico() {
                           ><FiBell aria-hidden="true" /></button>
                         )}
                         <button
+                          aria-label={`Solicitar reasignación de ${patient.name}`}
+                          onClick={() => openReassignmentRequest(patient)}
+                          title="Solicitar reasignación"
+                          type="button"
+                        ><FiRefreshCw aria-hidden="true" /></button>
+                        <button
                           aria-label={`Ver expediente de ${patient.name}`}
                           onClick={() => openRecord(patient, 'view')}
                           title="Ver expediente"
@@ -456,6 +512,61 @@ function PacientesMedico() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {reassignmentPatient && (
+          <div className="patients-modal-backdrop is-reassignment" role="dialog" aria-modal="true" aria-labelledby="reassignment-title">
+            <section className="patients-modal patients-reassignment-modal">
+              <button
+                aria-label="Cerrar ventana"
+                className="patients-modal-close"
+                disabled={isRequestingReassignment}
+                onClick={() => setReassignmentPatient(null)}
+                type="button"
+              ><FiX aria-hidden="true" /></button>
+              <div className="patients-modal-content">
+                <header className="patients-modal-header">
+                  <p className="patients-eyebrow">SOLICITUD A ADMINISTRACIÓN</p>
+                  <h2 id="reassignment-title">Solicitar reasignación</h2>
+                  <p>Indica el nutriólogo propuesto para {reassignmentPatient.name}. El cambio requiere aprobación.</p>
+                </header>
+                <form className="patients-reassignment-form" onSubmit={handleReassignmentRequest}>
+                  <label>
+                    Nutriólogo propuesto
+                    <select
+                      disabled={isLoadingDoctors || isRequestingReassignment}
+                      required
+                      value={requestedDoctorId}
+                      onChange={(event) => setRequestedDoctorId(event.target.value)}
+                    >
+                      <option value="">Selecciona un nutriólogo</option>
+                      {availableDoctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
+                    </select>
+                  </label>
+                  {availableDoctors.length === 0 && (
+                    <p className="patients-feedback" role="status">No hay otros nutriólogos activos disponibles para recibir la solicitud.</p>
+                  )}
+                  <label>
+                    Motivo (opcional)
+                    <textarea
+                      disabled={isRequestingReassignment}
+                      maxLength={600}
+                      rows={4}
+                      value={reassignmentNotes}
+                      onChange={(event) => setReassignmentNotes(event.target.value)}
+                    />
+                  </label>
+                  {error && <p className="patients-feedback is-error" role="alert">{error}</p>}
+                  <div className="patients-reassignment-actions">
+                    <button disabled={isRequestingReassignment} onClick={() => setReassignmentPatient(null)} type="button">Cancelar</button>
+                    <button disabled={isLoadingDoctors || isRequestingReassignment || !requestedDoctorId} type="submit">
+                      {isRequestingReassignment ? 'Enviando…' : 'Enviar solicitud'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
           </div>
         )}
       </section>
@@ -615,6 +726,7 @@ function PacientesMedico() {
                     </footer>
                     </>
                     )}
+
                   </form>
                 </>
               ) : (

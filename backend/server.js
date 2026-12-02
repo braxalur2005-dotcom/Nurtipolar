@@ -198,10 +198,11 @@ function verifySession(token) {
 }
 
 function sessionCookieOptions() {
+  const sameSite = process.env.COOKIE_SAME_SITE || "lax";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production" || sameSite === "none",
+    sameSite,
     path: "/",
     maxAge: SESSION_DURATION_SECONDS * 1000,
   };
@@ -466,6 +467,10 @@ app.use((request, response, next) => {
   next();
 });
 app.use(express.json({ limit: "2mb" }));
+
+app.get("/api/health", (request, response) => {
+  return response.json({ status: "ok" });
+});
 
 app.post("/api/auth/register", async (request, response, next) => {
   const { name, email, password } = request.body || {};
@@ -1153,7 +1158,7 @@ app.delete("/api/doctor/patients/:id", requireAuthenticatedUser, requirePassword
 app.get("/api/admin/medical-records", requireAuthenticatedUser, requirePasswordChanged, requireAccountManager, async (request, response, next) => {
   try {
     const patients = await User.find({ role: "usuario" })
-      .select("name email role isActive mustChangePassword createdAt")
+      .select("name email role isActive accountStatus mustChangePassword createdAt")
       .sort({ name: 1 });
     const records = await MedicalRecord.find({
       owner: { $in: patients.map((patient) => patient._id) },
@@ -1172,7 +1177,7 @@ app.get("/api/admin/medical-records", requireAuthenticatedUser, requirePasswordC
         isActive: doctor.isActive !== false,
       })),
       patients: patients.map((patient) => ({
-        user: publicUser(patient),
+        user: { ...publicUser(patient), accountStatus: patient.accountStatus || "activa" },
         record: recordsByOwner.get(patient._id.toString()) || null,
       })),
     });
@@ -1191,11 +1196,24 @@ app.patch("/api/admin/medical-records/:id/doctor", requireAuthenticatedUser, req
   }
 
   try {
-    const record = await MedicalRecord.findById(request.params.id);
+    let record = await MedicalRecord.findById(request.params.id);
+    if (!record) {
+      const patient = await User.findOne({
+        _id: request.params.id,
+        role: "usuario",
+        accountStatus: { $ne: "pendiente" },
+      });
+      if (!patient) return response.status(404).json({ message: "No se encontró un expediente asignable." });
+      record = await getOrCreateMedicalRecord(patient._id);
+    }
     if (!record) return response.status(404).json({ message: "No se encontró el expediente." });
     if (doctorId !== null) {
       const doctor = await User.findOne({ _id: doctorId, role: "medico", isActive: true });
       if (!doctor) return response.status(400).json({ message: "El nutriólogo seleccionado no está disponible." });
+    }
+    const previousDoctorId = record.assignedDoctor;
+    if (previousDoctorId && doctorId && previousDoctorId.toString() === doctorId) {
+      return response.status(409).json({ message: "El paciente ya está asignado a este nutriólogo." });
     }
     record.assignedDoctor = doctorId;
     await record.save();
@@ -1203,7 +1221,11 @@ app.patch("/api/admin/medical-records/:id/doctor", requireAuthenticatedUser, req
     if (doctorId) {
       // Las solicitudes de cita que esperaban nutriólogo pasan a su agenda
       await Consulta.updateMany(
-        { patient: record.owner, doctor: null, status: { $in: ["Pendiente", "Confirmada"] } },
+        {
+          patient: record.owner,
+          doctor: previousDoctorId ? { $in: [null, previousDoctorId] } : null,
+          status: { $in: ["Pendiente", "Confirmada"] },
+        },
         { $set: { doctor: doctorId } },
       );
       await notify(doctorId, {
@@ -1214,14 +1236,49 @@ app.patch("/api/admin/medical-records/:id/doctor", requireAuthenticatedUser, req
       });
       await notify(record.owner, {
         type: "expediente",
-        title: "Ya tienes nutriólogo asignado",
-        message: "Un administrador te asignó un nutriólogo. Ya puedes solicitarle consultas.",
+        title: previousDoctorId ? "Tu nutriólogo fue reasignado" : "Ya tienes nutriólogo asignado",
+        message: previousDoctorId
+          ? "Un administrador actualizó tu nutriólogo tratante."
+          : "Un administrador te asignó un nutriólogo. Ya puedes solicitarle consultas.",
         link: "/consultas",
       });
+      if (previousDoctorId && previousDoctorId.toString() !== doctorId) {
+        await notify(previousDoctorId, {
+          type: "expediente",
+          title: "Paciente reasignado",
+          message: `${patientUser ? patientUser.name : "Un paciente"} fue asignado a otro nutriólogo.`,
+          link: "/pacientes",
+        });
+      }
     }
     const updatedRecord = await MedicalRecord.findById(record._id)
       .populate("assignedDoctor", "name email");
     return response.json({ record: publicMedicalRecord(updatedRecord) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/solicitudes/doctors", requireAuthenticatedUser, requirePasswordChanged, async (request, response, next) => {
+  if (!["medico", "usuario"].includes(request.user.role)) {
+    return response.status(403).json({ message: "Tu rol no puede solicitar una reasignación." });
+  }
+  try {
+    const filter = { role: "medico", isActive: { $ne: false }, _id: { $ne: request.user._id } };
+    if (request.user.role === "usuario") {
+      const record = await MedicalRecord.findOne({ owner: request.user._id }).select("assignedDoctor");
+      if (record && record.assignedDoctor) filter._id = { $ne: record.assignedDoctor };
+    }
+    const doctors = await User.find(filter)
+      .select("name email")
+      .sort({ name: 1 });
+    return response.json({
+      doctors: doctors.map((doctor) => ({
+        id: doctor._id.toString(),
+        name: doctor.name,
+        email: doctor.email,
+      })),
+    });
   } catch (error) {
     return next(error);
   }

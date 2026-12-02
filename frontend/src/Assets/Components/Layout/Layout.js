@@ -16,7 +16,8 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import brandImage from '../../Picture/nutripolar-sidebar.webp';
+import brandImage from '../../Picture/nutripolar-sidebar-transparent.png';
+import mobileBrandImage from '../../Picture/nutripolar-sidebar-mobile.png';
 import Login from '../Login/Login.js';
 import { changePassword, getCurrentUser, logoutUser } from '../Login/authStore.js';
 import { getPasswordPolicyError } from '../Login/passwordPolicy.js';
@@ -327,7 +328,10 @@ function Layout() {
     <div className={`layout-shell${isSidebarCollapsed ? ' sidebar-collapsed' : ''}${navItems.length >= 8 ? ' nav-many' : ''}`}>
       <header className="topbar">
         <Link className="topbar-brand" to="/" aria-label="NutriPolar, ir al dashboard">
-          <img className="brand-logo" src={brandImage} alt="NutriPolar: Nutrición que te acompaña" width="270" height="285" decoding="async" />
+          <picture className="topbar-brand-picture">
+            <source media="(max-width: 1024px)" srcSet={mobileBrandImage} />
+            <img className="brand-logo" src={brandImage} alt="NutriPolar: Nutrición que te acompaña" width="768" height="768" decoding="async" />
+          </picture>
         </Link>
         <button
           className="sidebar-toggle"
@@ -339,11 +343,11 @@ function Layout() {
         >
           <FiMenu aria-hidden="true" />
         </button>
-        <HelpMenu isSignedIn={isSignedIn} role={signedInRole} />
         {isDoctor && location.pathname === '/' && (
           <PatientSearch />
         )}
         <div className="topbar-actions">
+          <HelpMenu isSignedIn={isSignedIn} role={signedInRole} />
           <NotificationBell isSignedIn={isSignedIn} />
           <div className="user-menu" aria-label="Usuario actual">
             <span className="user-avatar">
@@ -352,7 +356,9 @@ function Layout() {
                 : <FiUser aria-hidden="true" />}
             </span>
             <span className="user-identity">
-              <span className="user-name">{isSignedIn ? signedInName : 'Invitado'}</span>
+              <span className={`user-name${isSignedIn ? '' : ' is-guest'}`}>
+                {isSignedIn ? signedInName : 'Invitado'}
+              </span>
               <span className="user-role-label">
                 {isSignedIn ? ROLE_LABELS[roleKey] || signedInRole : 'Sesión no iniciada'}
               </span>

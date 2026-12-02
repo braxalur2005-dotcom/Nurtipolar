@@ -207,6 +207,11 @@ export async function getSolicitudes() {
   return result.solicitudes;
 }
 
+export async function getAvailableDoctors() {
+  const result = await request('/api/solicitudes/doctors');
+  return result.doctors;
+}
+
 export async function createSolicitud(data) {
   const result = await request('/api/solicitudes', { method: 'POST', body: JSON.stringify(data) });
   return result.solicitud;

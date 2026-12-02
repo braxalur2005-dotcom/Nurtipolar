@@ -1,5 +1,5 @@
 .card {
-  --card-accent: #289160;
+  --card-accent: #3C907F;
   position: relative;
   min-width: 0;
   min-height: 190px;
@@ -10,7 +10,7 @@
   padding: 1.25rem;
   box-sizing: border-box;
   overflow: hidden;
-  border: 2px solid #289160;
+  border: 3px solid #3C907F;
   border-radius: 22px;
   color: #153322;
   text-align: left;
@@ -21,7 +21,7 @@
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: #289160;
+  border-color: #3C907F;
   box-shadow: 0 8px 24px rgba(20, 53, 35, 0.08);
 }
 

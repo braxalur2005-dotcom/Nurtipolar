@@ -1682,17 +1682,17 @@
 
 @media (max-width: 520px) {
   .dashboard-hero {
-    min-height: 180px;
+    min-height: 205px;
   }
 
   .dashboard-hero-copy {
-    max-width: 82%;
+    max-width: 64%;
   }
 
   .dashboard-hero-art {
-    right: -1.5rem;
-    width: 46%;
-    opacity: 0.48;
+    right: 0;
+    width: 32%;
+    opacity: 0.32;
   }
 
   .dashboard-hero-badge {
@@ -2088,14 +2088,18 @@
 }
 
 @media (max-width: 520px) {
+  .doctor-dashboard .dashboard-hero {
+    min-height: 205px;
+  }
+
   .doctor-dashboard .dashboard-hero-copy {
-    max-width: 84%;
+    max-width: 64%;
   }
 
   .doctor-dashboard .dashboard-hero-art {
-    right: -1.5rem;
-    width: 45%;
-    opacity: 0.45;
+    right: 0;
+    width: 32%;
+    opacity: 0.32;
   }
 
   .doctor-followup-content {
@@ -2181,13 +2185,13 @@
 
 .reference-dashboard .hero-content h2 {
   margin: 0.35rem 0 0.5rem;
-  color: #fff;
+  color: #0D2410;
   font-size: clamp(1.7rem, 3vw, 2.25rem);
   letter-spacing: -0.04em;
 }
 
 .reference-dashboard .hero-content h2 span {
-  color: #6ef2a3;
+  color: #878B66;
 }
 
 .reference-dashboard .hero-content p {
@@ -2206,16 +2210,25 @@
   padding: 0.55rem 1rem;
   border: 0;
   border-radius: 999px;
-  color: #062015;
-  background: #6ef2a3;
+  color: #ffffff;
+  background: #667942;
   font-size: 0.77rem;
   font-weight: 700;
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
+.reference-dashboard .btn-primary.is-completing-record {
+  color: #ffffff;
+  background: #667942;
+}
+
+.reference-dashboard .btn-primary.is-completing-record:hover {
+  background: #667942;
+}
+
 .reference-dashboard .btn-primary:hover {
-  background: #8bf8b5;
+  background: #667942;
   transform: translateY(-2px);
 }
 
@@ -2707,12 +2720,12 @@
   }
 
   .reference-dashboard .hero-banner {
-    min-height: 185px;
+    min-height: 205px;
     padding: 1.25rem;
   }
 
   .reference-dashboard .hero-content {
-    max-width: 82%;
+    max-width: 64%;
   }
 
   .reference-dashboard .hero-content h2 {
@@ -2720,9 +2733,9 @@
   }
 
   .reference-dashboard .hero-visual {
-    right: -1.2rem;
-    width: 43%;
-    opacity: 0.52;
+    right: 0;
+    width: 32%;
+    opacity: 0.32;
   }
 
   .reference-dashboard .kpi-row {
@@ -3029,7 +3042,7 @@
 .dashboard-upcoming-status.status-pendiente { color: #ffd98a; }
 
 
-/* ---- Hero: nutria con manzana, anillo verde completo y corazón con latido ---- */
+/* ---- Ilustración complementaria NutriPolar ---- */
 .reference-dashboard .hero-banner { min-height: 262px; }
 
 .reference-dashboard .hero-visual {
@@ -3038,65 +3051,23 @@
 
 .hero-otter {
   position: relative;
-  width: 218px;
-  height: 218px;
-  display: grid;
-  place-items: center;
+  width: 100%;
+  max-width: 420px;
 }
-
-.hero-otter > * {
-  position: absolute;
-}
-
-.hero-otter-ring {
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  overflow: visible;
-  filter: drop-shadow(0 0 7px rgba(95, 240, 173, 0.65));
-}
-
-.hero-otter-ring-back { z-index: 0; }
-.hero-otter-ring-front { z-index: 2; }
 
 .hero-otter-img {
-  z-index: 1;
-  width: 74%;
+  display: block;
+  width: 100%;
   height: auto;
-  bottom: 10%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
-}
-
-.hero-otter-heart {
-  z-index: 3;
-  top: -2%;
-  right: -4%;
-  width: 24%;
-  height: auto;
-  filter: drop-shadow(0 0 6px rgba(95, 240, 173, 0.7));
-  animation: hero-heartbeat 1.6s ease-in-out infinite;
-}
-
-@keyframes hero-heartbeat {
-  0%, 60%, 100% { transform: scale(1); }
-  70% { transform: scale(1.1); }
-  80% { transform: scale(1); }
-  88% { transform: scale(1.07); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-otter-heart { animation: none; }
 }
 
 @media (max-width: 820px) {
   .reference-dashboard .hero-banner { min-height: 232px; }
-  .hero-otter { width: 180px; height: 180px; }
 }
 
 @media (max-width: 520px) {
   .reference-dashboard .hero-visual { width: 46%; opacity: 0.6; }
-  .hero-otter { width: 150px; height: 150px; }
 }
 
 
@@ -3205,17 +3176,20 @@
 
 /* La nueva ilustración también se usa en los paneles de administrador y superusuario */
 .dashboard-hero { min-height: 250px; }
-.dashboard-hero-art .hero-otter { width: 210px; height: 210px; }
-.dashboard-hero-art .hero-otter .hero-otter-img { width: 74%; height: auto; }
+.dashboard-hero-art .hero-otter { width: 100%; max-width: 290px; }
+.dashboard-hero-art .hero-otter .hero-otter-img { width: 100%; height: auto; }
 @media (max-width: 720px) {
   .dashboard-hero-art { opacity: 0.45; right: 0.5rem; }
 }
 
-/* En los paneles de administración la etiqueta ocupa la esquina derecha: el corazón va a la izquierda */
-.dashboard-hero-art .hero-otter-heart {
-  top: 4%;
-  right: auto;
-  left: -4%;
+@media (max-width: 520px) {
+  .dashboard-hero-art,
+  .doctor-dashboard .dashboard-hero-art,
+  .reference-dashboard .hero-visual {
+    right: 0;
+    width: 32%;
+    opacity: 0.32;
+  }
 }
 
 
@@ -3232,3 +3206,56 @@
 /* Invitado: en lugar del resumen, una invitación a iniciar sesión */
 .guest-plan-prompt { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 0.4rem 0 0.2rem; }
 .guest-plan-prompt p { max-width: 520px; margin: 0; color: #cfe5d8; font-size: 0.95rem; line-height: 1.6; }
+
+@media (max-width: 820px) {
+  .dashboard-hero-copy { max-width: 60%; }
+  .dashboard-hero-art { right: 0.75rem; width: 34%; opacity: 0.42; }
+  .doctor-dashboard .dashboard-hero-copy { max-width: 58%; }
+  .doctor-dashboard .dashboard-hero-art { right: 0.75rem; width: 34%; }
+  .reference-dashboard .hero-content { max-width: 55%; }
+  .reference-dashboard .hero-visual { right: 0.75rem; width: 36%; opacity: 0.42; }
+}
+
+@media (max-width: 520px) {
+  .dashboard-hero-copy,
+  .doctor-dashboard .dashboard-hero-copy { max-width: 64%; }
+  .dashboard-hero-art,
+  .doctor-dashboard .dashboard-hero-art,
+  .reference-dashboard .hero-visual { right: 0; width: 32%; opacity: 0.32; }
+  .reference-dashboard .hero-content { max-width: 64%; }
+}
+
+.reference-dashboard .hero-visual {
+  width: min(38%, 380px);
+}
+
+.reference-dashboard .hero-visual .hero-otter {
+  max-width: 380px;
+}
+
+.superuser-dashboard .dashboard-hero-art,
+.administrator-dashboard .dashboard-hero-art {
+  right: 3rem;
+}
+
+@media (max-width: 820px) {
+  .reference-dashboard .hero-visual {
+    width: 33%;
+  }
+
+  .superuser-dashboard .dashboard-hero-art,
+  .administrator-dashboard .dashboard-hero-art {
+    right: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .reference-dashboard .hero-visual {
+    width: 29%;
+  }
+
+  .superuser-dashboard .dashboard-hero-art,
+  .administrator-dashboard .dashboard-hero-art {
+    right: 0.75rem;
+  }
+}

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { FiCalendar, FiCheckCircle, FiClipboard, FiFileText, FiLock, FiMail, FiUser } from 'react-icons/fi';
 import { authenticateUser, registerUser } from './authStore.js';
 import loginIcon from '../../Picture/nutripolar-sidebar.webp';
-import otterImage from '../../Picture/nutria-manzana.webp';
+import otterImage from '../../Picture/nutripolar-complementary-transparent.png';
 import './Login.css';
 
 function Login({ onClose, onLogin }) {
@@ -75,7 +75,7 @@ function Login({ onClose, onLogin }) {
         <aside className="login-aside" aria-hidden="true">
           <div className="login-aside-art">
             <span className="login-aside-ring" />
-            <img src={otterImage} alt="" width="326" height="300" loading="lazy" decoding="async" />
+            <img src={otterImage} alt="" width="1152" height="768" loading="lazy" decoding="async" />
           </div>
           <h2>Nutrición que te acompaña</h2>
           <ul>

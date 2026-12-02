@@ -54,6 +54,7 @@ users ──┬─< pacientes             (user = cuenta del paciente, medicoAsi
 | Una persona se registra | `users` (`accountStatus: pendiente`), `solicitudes`, `pacientes` | A administradores y superusuario |
 | Un nutriólogo pide dar de alta a un paciente | `solicitudes` | A administradores y superusuario |
 | Administración completa una solicitud | `solicitudes`, `users` (contraseña temporal `Temporal#123`), `medicalrecords`, `pacientes` | Al paciente, al nutriólogo asignado y al nutriólogo que la pidió |
+| Un nutriólogo crea a un paciente | `users`, `medicalrecords`, `pacientes` (origen `alta_directa`) | A administradores y superusuario: "Un nutriólogo creó a un paciente" |
 | Paciente solicita consulta | `consultas` | Al nutriólogo (o a administración si aún no tiene) |
 | Nutriólogo confirma / reprograma / cancela | `consultas` | Al paciente |
 | Nutriólogo completa una consulta | `consultas`, `movimientos_financieros` | Al paciente |

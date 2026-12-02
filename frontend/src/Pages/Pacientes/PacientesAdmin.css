@@ -21,3 +21,21 @@
 .patients-admin-chip.is-done { color: #8bf0b7; background: rgba(30, 136, 80, 0.2); }
 .patients-admin-empty { margin: 0; color: #a8c4b3; font-size: 0.84rem; }
 .patients-admin-error { display: flex; align-items: center; gap: 0.5rem; color: #ff9caa; font-size: 0.84rem; }
+.patients-admin-notice { margin: 0 0 1rem; padding: 0.75rem 0.9rem; border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px; color: #a7f3c1; background: rgba(22, 101, 52, 0.16); font-size: 0.84rem; }
+.patients-admin-action { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.4rem 0.7rem; border: 1px solid rgba(105, 255, 167, 0.28); border-radius: 9px; color: #dffff0; background: rgba(43, 171, 96, 0.18); font: inherit; font-size: 0.75rem; font-weight: 650; cursor: pointer; }
+.patients-admin-action:hover:not(:disabled) { background: rgba(43, 171, 96, 0.34); }
+.patients-admin-action:disabled { cursor: wait; opacity: 0.6; }
+.patients-admin-action.is-secondary { min-height: 30px; white-space: nowrap; }
+.patients-admin-assignment-bar { display: grid; gap: 0.65rem; margin: 0 0 0.9rem; padding: 0.85rem; border: 1px solid rgba(105, 255, 167, 0.2); border-radius: 12px; background: rgba(8, 29, 19, 0.58); }
+.patients-admin-assignment-bar > strong { color: #c9ecd8; font-size: 0.82rem; }
+.patients-admin-assignment-bar ul { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.patients-admin-assignment-bar li { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.45rem 0; border-top: 1px solid rgba(103, 199, 144, 0.1); color: #effff6; font-size: 0.8rem; }
+.patients-admin-assignment-bar li > span:first-child { display: grid; gap: 0.15rem; }
+.patients-admin-assignment-bar small { color: #91c3a6; font-size: 0.72rem; }
+.patients-admin-pending { color: #ffd98a; font-size: 0.72rem; }
+.patients-admin-reassign { display: grid; gap: 0.45rem; }
+.patients-admin-reassign-controls { display: grid; min-width: 180px; gap: 0.4rem; }
+.patients-admin-reassign-controls label { display: grid; gap: 0.25rem; color: #9ac4ab; font-size: 0.68rem; }
+.patients-admin-reassign-controls select { min-height: 32px; border: 1px solid rgba(144, 227, 179, 0.2); border-radius: 8px; padding: 0.35rem; color: #edfff5; background: #102e1c; font: inherit; font-size: 0.74rem; }
+.patients-admin-reassign-controls option { color: #edfff5; background: #102e1c; }
+@media (max-width: 720px) { .patients-admin-group-heading { flex-wrap: wrap; } .patients-admin-group-heading em { margin-left: auto; } .patients-admin-action { font-size: 0.7rem; } }

@@ -6,6 +6,7 @@ import {
   FiCheckCircle,
   FiClock,
   FiPlus,
+  FiRefreshCw,
   FiSearch,
   FiUser,
   FiX,
@@ -13,6 +14,7 @@ import {
 import {
   completeSolicitud,
   createSolicitud,
+  getAvailableDoctors,
   getAdminMedicalRecords,
   getSolicitudes,
 } from '../../Assets/Components/Login/authStore.js';
@@ -22,14 +24,18 @@ const FILTERS = ['Todas', 'Pendiente', 'Completada'];
 const EMPTY_FORM = { name: '', email: '', phone: '', notes: '' };
 
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString('es-MX') : '');
-const typeLabel = (item) => (item.type === 'registro' ? 'Registro de paciente' : 'Alta pedida por un nutriólogo');
+const typeLabel = (item) => ({
+  registro: 'Registro de paciente',
+  alta_medico: 'Alta pedida por un nutriólogo',
+  reasignacion: 'Reasignación de paciente',
+}[item.type] || 'Solicitud de paciente');
 
-// Solicitudes de alta de pacientes: vinculan al paciente que se registra, al nutriólogo que pide
-// agregar a uno de sus pacientes y a administración / superusuario, que las completa.
+// Reúne altas y reasignaciones de pacientes en la sección existente de solicitudes.
 export default function Solicitudes() {
   const { user } = useOutletContext();
   const role = user?.role;
   const isDoctor = role === 'medico';
+  const isPatient = role === 'usuario';
   const canComplete = role === 'administrador' || role === 'superusuario';
 
   const [items, setItems] = useState([]);
@@ -40,9 +46,13 @@ export default function Solicitudes() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('Todas');
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isReassignmentFormOpen, setIsReassignmentFormOpen] = useState(false);
+  const [isLoadingAvailableDoctors, setIsLoadingAvailableDoctors] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [completing, setCompleting] = useState(null);
   const [doctorId, setDoctorId] = useState('');
+  const [reassignmentDoctorId, setReassignmentDoctorId] = useState('');
+  const [reassignmentNotes, setReassignmentNotes] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -66,14 +76,23 @@ export default function Solicitudes() {
     if (!canComplete) return;
     getAdminMedicalRecords()
       .then((result) => setDoctors((result.doctors || []).filter((doctor) => doctor.isActive !== false)))
-      .catch(() => setDoctors([]));
+      .catch((loadError) => setError(loadError.message || 'No se pudieron cargar los nutriólogos disponibles.'));
   }, [canComplete]);
+
+  useEffect(() => {
+    if (!isPatient) return;
+    setIsLoadingAvailableDoctors(true);
+    getAvailableDoctors()
+      .then((result) => setDoctors(result))
+      .catch((loadError) => setError(loadError.message || 'No se pudieron cargar los nutriólogos disponibles.'))
+      .finally(() => setIsLoadingAvailableDoctors(false));
+  }, [isPatient]);
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
     return items.filter((item) => {
       const matchesFilter = filter === 'Todas' || item.status === filter;
-      const matchesSearch = !query || [item.applicant.name, item.applicant.email, item.applicant.phone, item.requestedBy?.name, item.doctor?.name]
+      const matchesSearch = !query || [item.applicant.name, item.applicant.email, item.applicant.phone, item.requestedBy?.name, item.doctor?.name, item.requestedDoctor?.name]
         .some((field) => (field || '').toLowerCase().includes(query));
       return matchesFilter && matchesSearch;
     });
@@ -98,10 +117,33 @@ export default function Solicitudes() {
     }
   }
 
+  async function handleReassignment(event) {
+    event.preventDefault();
+    if (!reassignmentDoctorId) return;
+    setIsSaving(true);
+    try {
+      await createSolicitud({
+        type: 'reasignacion',
+        doctorId: reassignmentDoctorId,
+        notes: reassignmentNotes,
+      });
+      setNotice('Solicitud enviada. Administración revisará el cambio de nutriólogo.');
+      setIsReassignmentFormOpen(false);
+      setReassignmentDoctorId('');
+      setReassignmentNotes('');
+      setError('');
+      await load();
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo enviar la solicitud de reasignación.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function openComplete(item) {
     setError('');
     setCompleting(item);
-    setDoctorId(item.requestedBy?.id || '');
+    setDoctorId(item.requestedDoctor?.id || item.requestedBy?.id || '');
   }
 
   async function handleComplete(event) {
@@ -110,7 +152,9 @@ export default function Solicitudes() {
     setIsSaving(true);
     try {
       const result = await completeSolicitud(completing.id, doctorId);
-      setNotice(result.temporaryPassword
+      setNotice(completing.type === 'reasignacion'
+        ? `Reasignación completada. ${completing.applicant.name} ahora está asignado a ${doctors.find((doctor) => doctor.id === doctorId)?.name || 'su nuevo nutriólogo'}.`
+        : result.temporaryPassword
         ? `Solicitud completada. ${completing.applicant.name} ya puede iniciar sesión con la contraseña temporal ${result.temporaryPassword} y deberá cambiarla al entrar. Quedó asignado a su nutriólogo.`
         : `Solicitud completada. ${completing.applicant.name} ya puede iniciar sesión y quedó asignado a su nutriólogo.`);
       setCompleting(null);
@@ -127,18 +171,27 @@ export default function Solicitudes() {
     <div className="requests-page">
       <header className="admin-page-heading">
         <div>
-          <p className="admin-page-eyebrow">ALTA DE PACIENTES</p>
+          <p className="admin-page-eyebrow">{isPatient ? 'ATENCIÓN DE PACIENTE' : 'ALTA Y REASIGNACIÓN'}</p>
           <h2>Solicitudes de pacientes</h2>
           <p>
-            {canComplete
-              ? 'Pacientes que se registraron o que un nutriólogo pidió agregar. Completa cada solicitud y asigna su nutriólogo.'
-              : 'Pide que se agregue la cuenta de uno de tus pacientes y revisa cómo va tu solicitud.'}
+            {isPatient
+              ? 'Solicita cambiar a otro nutriólogo y consulta el estado de tus solicitudes.'
+              : canComplete
+              ? 'Revisa altas y solicitudes de reasignación. Completa cada solicitud y asigna al nutriólogo correspondiente.'
+              : 'Pide agregar un paciente o solicita reasignar uno de tus pacientes a otro nutriólogo.'}
           </p>
         </div>
-        {isDoctor && (
-          <button className="btn-create-consultation" type="button" onClick={() => { setError(''); setIsFormOpen(true); }}>
-            <FiPlus aria-hidden="true" /> Solicitar alta de paciente
+        {isPatient && (
+          <button className="btn-create-consultation" type="button" onClick={() => { setError(''); setIsReassignmentFormOpen(true); }}>
+            <FiRefreshCw aria-hidden="true" /> Solicitar reasignación
           </button>
+        )}
+        {isDoctor && (
+          <div className="request-header-actions">
+            <button className="btn-create-consultation" type="button" onClick={() => { setError(''); setIsFormOpen(true); }}>
+              <FiPlus aria-hidden="true" /> Solicitar alta de paciente
+            </button>
+          </div>
         )}
       </header>
 
@@ -191,8 +244,17 @@ export default function Solicitudes() {
                   {item.notes && <p className="request-notes">{item.notes}</p>}
                 </div>
                 <div className="request-info">
-                  <span>{item.type === 'registro' ? 'Se registró por su cuenta' : `Solicitó: ${item.requestedBy?.name || 'un nutriólogo'}`}</span>
+                  <span>
+                    {item.type === 'registro'
+                      ? 'Se registró por su cuenta'
+                      : item.type === 'reasignacion'
+                        ? `Nutriólogo actual: ${item.doctor?.name || 'Sin dato'}`
+                        : `Solicitó: ${item.requestedBy?.name || 'un nutriólogo'}`}
+                  </span>
                   <small>Enviada el {formatDate(item.createdAt)}</small>
+                  {item.type === 'reasignacion' && item.requestedDoctor && (
+                    <small>Nutriólogo propuesto: {item.requestedDoctor.name}</small>
+                  )}
                   {item.status === 'Completada' && (
                     <small>
                       Completada por {item.completedBy?.name || 'administración'} el {formatDate(item.completedAt)}
@@ -259,6 +321,44 @@ export default function Solicitudes() {
         </div>
       )}
 
+      {isReassignmentFormOpen && isPatient && (
+        <div className="consultations-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reassignment-request-title">
+          <div className="consultations-modal-panel">
+            <div className="consultations-modal-header">
+              <h3 id="reassignment-request-title">Solicitar reasignación</h3>
+              <button className="btn-close-modal" type="button" aria-label="Cerrar modal" onClick={() => setIsReassignmentFormOpen(false)}><FiX /></button>
+            </div>
+            <form className="consultations-modal-form" onSubmit={handleReassignment}>
+              <p className="consultation-reason">Elige el nutriólogo que prefieres. Administración revisará y aprobará la solicitud antes de cambiar tu asignación.</p>
+              <label>
+                Nutriólogo propuesto
+                <select
+                  disabled={isLoadingAvailableDoctors || isSaving}
+                  required
+                  value={reassignmentDoctorId}
+                  onChange={(event) => setReassignmentDoctorId(event.target.value)}
+                >
+                  <option value="">Selecciona un nutriólogo</option>
+                  {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
+                </select>
+              </label>
+              {!isLoadingAvailableDoctors && doctors.length === 0 && <p className="consultations-notice is-error" role="status">No hay nutriólogos activos disponibles para recibir la solicitud.</p>}
+              <label>
+                Motivo (opcional)
+                <textarea maxLength={600} rows="3" value={reassignmentNotes} onChange={(event) => setReassignmentNotes(event.target.value)} />
+              </label>
+              {error && <p className="consultations-notice is-error" role="alert"><FiAlertCircle aria-hidden="true" /> {error}</p>}
+              <div className="modal-actions">
+                <button type="button" className="btn-cancel" onClick={() => setIsReassignmentFormOpen(false)}>Cancelar</button>
+                <button type="submit" className="btn-primary" disabled={isSaving || isLoadingAvailableDoctors || !reassignmentDoctorId}>
+                  {isSaving ? 'Enviando…' : 'Enviar solicitud'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {completing && (
         <div className="consultations-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="request-complete-title">
           <div className="consultations-modal-panel">
@@ -268,12 +368,14 @@ export default function Solicitudes() {
             </div>
             <form className="consultations-modal-form" onSubmit={handleComplete}>
               <p className="consultation-reason">
-                {completing.type === 'registro'
+                {completing.type === 'reasignacion'
+                  ? `Se cambiará el nutriólogo tratante de ${completing.applicant.name}. Las consultas pendientes y confirmadas se actualizarán al nuevo nutriólogo.`
+                  : completing.type === 'registro'
                   ? `${completing.applicant.name} se registró por su cuenta. Al completar la solicitud su cuenta se activa con la contraseña temporal Temporal#123 (deberá cambiarla al entrar) y queda asignado al nutriólogo que elijas.`
                   : `Se creará la cuenta de ${completing.applicant.name} con la contraseña temporal Temporal#123 y se asignará al nutriólogo indicado.`}
               </p>
               <label>
-                Nutriólogo asignado
+                {completing.type === 'reasignacion' ? 'Nuevo nutriólogo' : 'Nutriólogo asignado'}
                 <select required value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
                   <option value="">Selecciona un nutriólogo</option>
                   {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}

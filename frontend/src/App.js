@@ -3,7 +3,7 @@ import { Route, Routes, BrowserRouter } from 'react-router-dom';
 import Layout from './Assets/Components/Layout/Layout.js';
 import './App.css';
 
-// Cada sección se descarga solo cuando la persona entra a ella (carga por demanda)
+// Cada sección se descarga solo cuando la persona entra a ella
 const Dashboard = lazy(() => import('./Assets/Components/Dashboard/Dashboard.js'));
 const Placeholder = lazy(() => import('./Pages/Placeholder/Placeholder.js'));
 const Reportes = lazy(() => import('./Pages/Reportes/Reportes.js'));
@@ -21,29 +21,31 @@ const Calendario = lazy(() => import('./Pages/Calendario/Calendario.js'));
 const Finanzas = lazy(() => import('./Pages/Finanzas/Finanzas.js'));
 const Solicitudes = lazy(() => import('./Pages/Solicitudes/Solicitudes.js'));
 
+const routerBasename = process.env.REACT_APP_ROUTER_BASENAME || '/Nurtipolar';
+
 function App() {
   return (
-    <BrowserRouter>
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/pacientes" element={<Pacientes />} />
-        <Route path="/planes-nutricionales" element={<PlanesNutricionales />} />
-        <Route path="/alimentos" element={<Alimentos />} />
-        <Route path="/consultas" element={<Consultas />} />
-        <Route path="/calendario" element={<Calendario />} />
-        <Route path="/finanzas" element={<Finanzas />} />
-        <Route path="/solicitudes" element={<Solicitudes />} />
-        <Route path="/reportes" element={<Reportes />} />
-        <Route path="/usuarios" element={<Usuarios />} />
-        <Route path="/configuracion" element={<Configuracion />} />
-        <Route path="/expediente-medico" element={<ExpedienteMedico />} />
-        <Route path="/perfil" element={<Perfil />} />
-        <Route path="/placeholder" element={<Placeholder />} />
-        <Route path="/sidebar" element={<Sidebar />} />
-        <Route path="/topbar" element={<Topbar />} />
-      </Route>
-    </Routes>
+    <BrowserRouter basename={routerBasename}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/pacientes" element={<Pacientes />} />
+          <Route path="/planes-nutricionales" element={<PlanesNutricionales />} />
+          <Route path="/alimentos" element={<Alimentos />} />
+          <Route path="/consultas" element={<Consultas />} />
+          <Route path="/calendario" element={<Calendario />} />
+          <Route path="/finanzas" element={<Finanzas />} />
+          <Route path="/solicitudes" element={<Solicitudes />} />
+          <Route path="/reportes" element={<Reportes />} />
+          <Route path="/usuarios" element={<Usuarios />} />
+          <Route path="/configuracion" element={<Configuracion />} />
+          <Route path="/expediente-medico" element={<ExpedienteMedico />} />
+          <Route path="/perfil" element={<Perfil />} />
+          <Route path="/placeholder" element={<Placeholder />} />
+          <Route path="/sidebar" element={<Sidebar />} />
+          <Route path="/topbar" element={<Topbar />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

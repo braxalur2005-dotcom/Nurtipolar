@@ -20,5 +20,6 @@
 .request-status.status-completada { color: #8bf0b7; background: rgba(30, 136, 80, 0.22); }
 .request-actions button { padding: 0.5rem 0.9rem; border: 1px solid rgba(110, 242, 163, 0.4); border-radius: 10px; color: #9af4bf; background: transparent; font: inherit; font-size: 0.78rem; font-weight: 650; cursor: pointer; }
 .request-actions button:hover { background: rgba(60, 200, 130, 0.16); }
+.request-header-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .requests-empty { margin: 0; color: #a8c4b3; font-size: 0.86rem; }
 @media (max-width: 860px) { .request-row { grid-template-columns: auto 1fr; } .request-info, .request-actions { grid-column: 1 / -1; align-items: flex-start; } }

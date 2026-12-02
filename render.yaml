@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nutripolar-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SUPERUSER_EMAIL
+        sync: false
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: FRONTEND_ORIGIN
+        value: "capacitor://localhost,http://localhost,https://localhost,http://127.0.0.1:43127,http://localhost:3000,https://braxalur2005-dotcom.github.io"

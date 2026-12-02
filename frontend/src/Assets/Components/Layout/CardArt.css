@@ -33,9 +33,1211 @@
   .plan-macro-card
 ) {
   position: relative;
-  border-color: rgba(110, 242, 163, 0.22);
+  border-color: #3C907F;
+  border-width: 3px;
   background:
     linear-gradient(115deg, rgba(4, 30, 19, 0.93) 0%, rgba(4, 30, 19, 0.8) 55%, rgba(4, 30, 19, 0.5) 100%),
     url('../../Picture/card-art.jpg') right center / cover no-repeat,
     #082418;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .dashboard-panel,
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) {
+  border-color: #3C907F;
+  border-width: 3px;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .dashboard-panel,
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) :is(
+  .btn-primary,
+  [class*="primary-action"],
+  [class*="primary-button"],
+  [class*="record-button"],
+  [class*="prompt-button"],
+  [class*="save-button"],
+  [class*="assign-button"],
+  .request-actions button,
+  .finance-form button
+) {
+  border-color: #667942;
+  background: #667942;
+  color: #ffffff;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .dashboard-panel,
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article,
+  .users-access-denied,
+  .role-metric,
+  .admin-dashboard-stat,
+  .admin-dashboard-action
+) {
+  background-color: #F6EDDC !important;
+  background-image: url('../../Picture/card-art-pattern.jpg') !important;
+  background-position: center 55% !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  color: #0D2410;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .dashboard-panel,
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article,
+  .users-access-denied,
+  .role-metric,
+  .admin-dashboard-stat,
+  .admin-dashboard-action
+) :is(h1, h2, h3, h4, h5, h6, p, span:not(:is(.role-metric-icon, .admin-dashboard-stat-icon, .dashboard-record-state, button *, a *)), small, label, li, th, td, strong, em):not(:is(button *, a *)) {
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) :is(
+  .btn-primary,
+  [class*="primary-action"],
+  [class*="primary-button"],
+  [class*="record-button"],
+  [class*="prompt-button"],
+  [class*="save-button"],
+  [class*="assign-button"],
+  .request-actions button,
+  .finance-form button
+),
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) :is(
+  .btn-primary,
+  [class*="primary-action"],
+  [class*="primary-button"],
+  [class*="record-button"],
+  [class*="prompt-button"],
+  [class*="save-button"],
+  [class*="assign-button"],
+  .request-actions button,
+  .finance-form button
+) * {
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) svg {
+  color: #7C8449 !important;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) :is([class*="icon"], [class*="Icon"]) {
+  border-color: #CAC687 !important;
+  background: #CAC687 !important;
+  color: #7C8449 !important;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  .request-row,
+  .patients-admin-group,
+  .calendar-agenda,
+  .finance-kpis article
+) :is([class*="icon"], [class*="Icon"]) svg {
+  color: #7C8449 !important;
+}
+
+.layout-shell .content .reference-dashboard .kpi-row .card:nth-child(1) {
+  background-position: 16% center !important;
+}
+
+.layout-shell .content .reference-dashboard .kpi-row .card:nth-child(2) {
+  background-position: 39% center !important;
+}
+
+.layout-shell .content .reference-dashboard .kpi-row .card:nth-child(3) {
+  background-position: 64% center !important;
+}
+
+.layout-shell .content .reference-dashboard .kpi-row .card:nth-child(4) {
+  background-position: 85% center !important;
+}
+
+.layout-shell .content :is(
+  [class$="-card"],
+  [class~="card"],
+  [class$="-panel"],
+  [class$="-group"],
+  .request-row,
+  .users-intro,
+  .users-directory,
+  .users-role-section,
+  .dashboard-hero,
+  .doctor-welcome-banner,
+  .patient-welcome-card,
+  .role-metric,
+  .admin-dashboard-stat,
+  .admin-dashboard-action
+) {
+  border-color: #3C907F !important;
+  border-width: 3px;
+  background-color: #F6EDDC !important;
+  background-image: url('../../Picture/card-art-pattern.jpg') !important;
+  background-position: center 55% !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(
+  h1, h2, h3, h4, h5, h6, p, span:not(:is(.role-metric-icon, .admin-dashboard-stat-icon, .dashboard-record-state, button *, a *)), small, label, li, th, td,
+  strong, em, output, time, legend, dt, dd
+):not(:is(button *, a *)) {
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select
+) {
+  border-color: #3C907F !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+  accent-color: #667942;
+}
+
+.layout-shell .content :is(input, textarea)::placeholder {
+  color: #878B66;
+  opacity: 1;
+}
+
+.layout-shell .content :is(
+  .patient-search,
+  .users-search,
+  .patients-search,
+  .patients-admin-search,
+  .plans-admin-search,
+  .doctor-records-search,
+  .requests-search,
+  .foods-search-box,
+  .plans-search-box,
+  .consultations-search-box
+) {
+  border-color: #3C907F !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(
+  .users-submit,
+  .btn-create-food,
+  .btn-create-plan,
+  .btn-create-consultation,
+  .patients-primary-button,
+  .doctor-records-new,
+  .patient-record-button,
+  .medical-primary-button,
+  .profile-save-button,
+  .guest-prompt-button,
+  .doctor-primary-action,
+  .dashboard-hero-action,
+  .btn-primary,
+  .finance-form button
+) {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.layout-shell .content :is(
+  .users-submit,
+  .btn-create-food,
+  .btn-create-plan,
+  .btn-create-consultation,
+  .patients-primary-button,
+  .doctor-records-new,
+  .patient-record-button,
+  .medical-primary-button,
+  .profile-save-button,
+  .guest-prompt-button,
+  .doctor-primary-action,
+  .dashboard-hero-action,
+  .btn-primary,
+  .finance-form button
+) * {
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(
+  .is-danger,
+  .users-delete-button,
+  .btn-view-record.is-danger
+) {
+  color: #ffffff !important;
+}
+
+.layout-shell .content svg {
+  color: #4E5E30 !important;
+}
+
+.layout-shell .content :is([class*="icon"], [class*="Icon"]):not(.role-metric-icon):not(.admin-dashboard-stat-icon):not(svg) {
+  border-color: rgba(102, 121, 66, 0.35) !important;
+  background-color: #DCD99E !important;
+  color: #3E4C22 !important;
+}
+
+.layout-shell .content :is([class*="icon"], [class*="Icon"]):not(svg) svg {
+  color: #3E4C22 !important;
+}
+
+.layout-shell .content .accent-icon {
+  color: #3C907F !important;
+}
+
+.layout-shell .content :is(table, th, td) {
+  border-color: rgba(60, 144, 127, 0.35);
+}
+
+.layout-shell .content .role-metric-icon svg,
+.layout-shell .content .admin-dashboard-stat-icon svg {
+  color: inherit !important;
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-panel {
+  border-color: #3C907F !important;
+  background-color: #F6EDDC !important;
+  background-image: url('../../Picture/card-art-pattern.jpg') !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .role-bar-track {
+  background: rgba(202, 198, 135, 0.42);
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-panel-footnote {
+  border-top-color: rgba(60, 144, 127, 0.28);
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-quick-actions > a {
+  border-top-color: rgba(60, 144, 127, 0.28);
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-quick-actions > a:hover {
+  background: rgba(195, 195, 133, 0.2);
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-table th,
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-table td {
+  border-color: rgba(60, 144, 127, 0.24);
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-record-state {
+  border-color: #C3A45B;
+  background: #F3E9C9;
+  color: #65531C !important;
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-record-state.is-complete {
+  border-color: #9FB78E;
+  background: #E4F0DF;
+  color: #355B32 !important;
+}
+
+.layout-shell .content :is(.superuser-dashboard, .administrator-dashboard) .dashboard-record-state.is-blocked {
+  border-color: #D7A19A;
+  background: #F3DEDA;
+  color: #7C302A !important;
+}
+
+.layout-shell .content :is(.medical-admin-directory, .medical-admin-doctor-patients) {
+  border: 3px solid #3C907F !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(.medical-admin-patient, .medical-admin-data > div) {
+  border-color: rgba(60, 144, 127, 0.38) !important;
+  background-color: #F6EDDC !important;
+  background-image: url('../../Picture/card-art-pattern.jpg') !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .medical-admin-open-record,
+.layout-shell .content .medical-admin-modal-close,
+.layout-shell .content .patients-modal-close {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content .medical-admin-open-record svg {
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(.medical-admin-doctor-card, .medical-admin-patient):hover,
+.layout-shell .content .medical-admin-doctor-card.is-selected {
+  border-color: #667942 !important;
+  background-color: #E8E9D1 !important;
+}
+
+.layout-shell .content .medical-admin-modal,
+.layout-shell .content .patients-modal {
+  border: 3px solid #3C907F !important;
+  background: #F6EDDC !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .medical-admin-modal-close:hover,
+.layout-shell .content .patients-modal-close:hover {
+  border-color: #9B5B4E !important;
+  background: #9B5B4E !important;
+}
+
+.layout-shell .content .medical-admin-data > div {
+  background-color: #FFF9EF !important;
+  background-image: none !important;
+}
+
+.layout-shell .content .info-tip-popover,
+.layout-shell .content .info-tip-popover::after {
+  border-color: #3C907F !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .medical-stage-button {
+  border-color: rgba(60, 144, 127, 0.38) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .medical-stage-button.is-active {
+  border-color: #667942 !important;
+  background: #C3C385 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .medical-stage-number {
+  background: #E8E9D1 !important;
+  color: #667942 !important;
+}
+
+.layout-shell .content .medical-stage-button.is-complete .medical-stage-number {
+  background: #DCE7CE !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .foods-page .food-category-btn:not(.is-active) {
+  border-color: rgba(60, 144, 127, 0.4) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .foods-page .food-category-btn:hover:not(.is-active) {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+}
+
+.layout-shell .content .foods-page .food-category-btn.is-active {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .foods-page :is(.food-category-badge, .food-tag-pill, .food-assigned-chip) {
+  border-color: rgba(102, 121, 66, 0.28) !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content .foods-page .food-cal-badge {
+  border-color: #B7B878 !important;
+  background: #CAC687 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .foods-page .food-macros-container {
+  border-color: rgba(60, 144, 127, 0.22) !important;
+  background: rgba(255, 249, 239, 0.92) !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .foods-page .macro-mini-track {
+  background: rgba(135, 139, 102, 0.26) !important;
+}
+
+.layout-shell .content .foods-page .food-assign-button {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content .foods-page .food-assign-button svg {
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(.foods-modal-panel, .consultations-modal-panel, .plans-modal-panel) {
+  border: 3px solid #3C907F !important;
+  background: #F6EDDC !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(.btn-close-modal, .btn-cancel) {
+  border-color: rgba(60, 144, 127, 0.45) !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .status-pill-btn:not(.is-active) {
+  border-color: rgba(60, 144, 127, 0.4) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .status-pill-btn:hover:not(.is-active) {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+}
+
+.layout-shell .content .status-pill-btn.is-active {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .consultation-status-pill.status-confirmada {
+  border-color: #9FB78E !important;
+  background: #E4F0DF !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .consultation-status-pill.status-pendiente {
+  border-color: #C3A45B !important;
+  background: #F3E9C9 !important;
+  color: #65531C !important;
+}
+
+.layout-shell .content .consultation-status-pill.status-completada {
+  border-color: #9ABACB !important;
+  background: #E2EEF3 !important;
+  color: #31596D !important;
+}
+
+.layout-shell .content .btn-view-record {
+  border-color: #3C907F !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content .calendar-month-nav button {
+  border-color: #3C907F !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .calendar-cell:not(.is-empty) {
+  border-color: rgba(60, 144, 127, 0.24) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .calendar-cell.is-selected {
+  border-color: #667942 !important;
+  background: #C3C385 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .calendar-dot {
+  background: #CAC687 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .calendar-cell.is-selected .calendar-dot {
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content .calendar-agenda li {
+  border-color: rgba(60, 144, 127, 0.24) !important;
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .calendar-status {
+  background: #E4F0DF !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .calendar-status.status-pendiente {
+  background: #F3E9C9 !important;
+  color: #65531C !important;
+}
+
+.layout-shell .content .calendar-status.status-completada {
+  background: #E2EEF3 !important;
+  color: #31596D !important;
+}
+
+.layout-shell .content :is(.users-total, .users-temporary-password) {
+  border-color: rgba(60, 144, 127, 0.35) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .users-feedback {
+  border-color: #9FB78E !important;
+  background: #E4F0DF !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .users-feedback.is-error {
+  border-color: #D7A19A !important;
+  background: #F3DEDA !important;
+  color: #7C302A !important;
+}
+
+.layout-shell .content .users-confirm-panel {
+  border: 3px solid #D7A19A !important;
+  background: #F6EDDC !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .users-confirm-actions button:not(.is-danger) {
+  border-color: #3C907F !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .users-confirm-actions button.is-danger {
+  border-color: #9B5B4E !important;
+  background: #9B5B4E !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content .reference-dashboard :is(.filter-pill, .tag-pill, .status-badge) {
+  border-color: rgba(102, 121, 66, 0.28) !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content .reference-dashboard :is(.bowl-img, .date-box) {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #E8E9D1 !important;
+  color: #667942 !important;
+}
+
+.layout-shell .content .reference-dashboard .donut-inner,
+.layout-shell .content .doctor-followup-chart > div {
+  border: 1px solid rgba(60, 144, 127, 0.28);
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .reference-dashboard .bmi-thumb {
+  border-color: #F6EDDC !important;
+}
+
+.layout-shell .content .patient-progress > div {
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content :is(.patient-doctor-card, .patient-doctor-unassigned) {
+  border-color: rgba(60, 144, 127, 0.32) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .patient-doctor-actions a {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content .patient-doctor-unassigned > span {
+  background: #F3E9C9 !important;
+  color: #65531C !important;
+}
+
+.layout-shell .content .doctor-nutrition-art,
+.layout-shell .content .doctor-nutrition-tag {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #E8E9D1 !important;
+  color: #667942 !important;
+}
+
+.layout-shell .content .dashboard-hero-badge {
+  border-color: rgba(102, 121, 66, 0.3) !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content :is(a, button) {
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(a, button) :is(span, strong, small, em, p, label) {
+  color: inherit !important;
+}
+
+.layout-shell .content .medical-admin-open-record,
+.layout-shell .content .medical-admin-modal-close,
+.layout-shell .content .patients-modal-close,
+.layout-shell .content .users-submit,
+.layout-shell .content .users-delete-button,
+.layout-shell .content .food-assign-button,
+.layout-shell .content .status-pill-btn.is-active,
+.layout-shell .content .foods-page .food-category-btn.is-active,
+.layout-shell .content :is(.medical-primary-button, .dashboard-hero-action, .btn-primary) {
+  color: #ffffff !important;
+}
+
+.layout-shell .content .medical-admin-open-record svg,
+.layout-shell .content .medical-admin-modal-close svg,
+.layout-shell .content .patients-modal-close svg,
+.layout-shell .content .users-submit svg,
+.layout-shell .content .food-assign-button svg,
+.layout-shell .content :is(.medical-primary-button, .dashboard-hero-action, .btn-primary) svg {
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(.reports-stat, .reports-summary) {
+  border-color: #3C907F !important;
+  background: #F6EDDC url('../../Picture/card-art-pattern.jpg') center 55% / cover no-repeat !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .reports-role-list > div {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content :is(.admin-page-loading, .admin-page-empty) {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .users-temporary-password code {
+  color: #667942 !important;
+}
+
+.layout-shell .content .request-avatar {
+  border: 1px solid rgba(102, 121, 66, 0.3) !important;
+  background: #CAC687 !important;
+  color: #7C8449 !important;
+}
+
+.layout-shell .content .request-avatar svg {
+  color: #7C8449 !important;
+}
+
+.layout-shell .content .request-status.status-pendiente {
+  background: #F3E9C9 !important;
+  color: #65531C !important;
+}
+
+.layout-shell .content .request-status.status-completada {
+  background: #E4F0DF !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .patients-toolbar {
+  border-color: rgba(60, 144, 127, 0.3) !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .patients-admin-header > strong {
+  border-color: rgba(60, 144, 127, 0.35) !important;
+  background: #CAC687 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .patients-admin-chip {
+  background: #F3E9C9 !important;
+  color: #65531C !important;
+}
+
+.layout-shell .content .patients-admin-chip.is-done {
+  background: #E4F0DF !important;
+  color: #355B32 !important;
+}
+
+.layout-shell .content .patients-table tbody tr:hover {
+  background: #E8E9D1 !important;
+}
+
+.layout-shell .content .patient-create-step,
+.layout-shell .content .patient-create-step-panel {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .patient-create-step.is-active {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .patient-create-progress,
+.layout-shell .content .doctor-followup-track,
+.layout-shell .content .plans-admin-progress,
+.layout-shell .content .macro-hbar-track,
+.layout-shell .content .macro-visual-bar {
+  background: rgba(135, 139, 102, 0.25) !important;
+}
+
+.layout-shell .content .patient-create-progress span {
+  background: #667942 !important;
+}
+
+.layout-shell .content .reference-dashboard .line-chart-container {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .reference-dashboard .chart-grid-line {
+  stroke: rgba(60, 144, 127, 0.22) !important;
+}
+
+.layout-shell .content .reference-dashboard .chart-point {
+  fill: #667942 !important;
+  stroke: #3C907F !important;
+}
+
+.layout-shell .content .doctor-followup-chart {
+  background: conic-gradient(#56E49B var(--documented-progress, 0%), rgba(135, 139, 102, 0.25) 0) !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .plans-admin-progress span {
+  background: #667942 !important;
+}
+
+.layout-shell .content :is(.plan-calories-bar, .plan-macro-card) {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .plan-adherence-ring {
+  background: conic-gradient(#667942 var(--value, 0%), rgba(135, 139, 102, 0.25) 0) !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .plan-adherence-ring > div {
+  border: 1px solid rgba(60, 144, 127, 0.28) !important;
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .plan-meals-preview .meal-tag {
+  border-color: rgba(60, 144, 127, 0.28) !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content .plan-patient-notes {
+  border-left-color: #667942 !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .plans-page .filter-pill-btn {
+  border-color: rgba(60, 144, 127, 0.4) !important;
+  background: #FFF9EF !important;
+  color: #0D2410 !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .plans-page .filter-pill-btn:hover:not(.is-active) {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+}
+
+.layout-shell .content .plans-page .filter-pill-btn.is-active {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(.plan-card-actions, .plan-row-actions, .hb-result) button:not(.is-danger) {
+  border-color: #667942 !important;
+  background: #E8E9D1 !important;
+  color: #52623A !important;
+}
+
+.layout-shell .content :is(.plan-card-actions, .plan-row-actions) button.is-danger {
+  border-color: #9B5B4E !important;
+  background: #9B5B4E !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content :is(.plan-card-actions, .plan-row-actions) button.is-danger svg {
+  color: #ffffff !important;
+}
+
+.layout-shell .content .modal-actions .btn-cancel {
+  border-color: #667942 !important;
+  background: #CAC687 !important;
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .profile-role-banner {
+  border-color: rgba(60, 144, 127, 0.32) !important;
+  background: #E8E9D1 !important;
+}
+
+.layout-shell .content .profile-role-banner > span {
+  color: #0D2410 !important;
+}
+
+.layout-shell .content .profile-role-banner > small {
+  color: #52623A !important;
+}
+
+.layout-shell .topbar .user-name {
+  color: #0D2410 !important;
+}
+
+.layout-shell .topbar .user-role-label {
+  color: #5B6944 !important;
+}
+
+/* Refinamiento de jerarquía de texto e iconos sobre el tema arena */
+.layout-shell .content :is(
+  .hero-content p,
+  .kpi-info .trend,
+  .card-description,
+  .dashboard-description,
+  .role-metric-label,
+  .role-metric small,
+  .bottom-empty,
+  .review-caption,
+  .appointment-empty p,
+  .appt-details p,
+  .x-axis span,
+  .assigned-doctor-body small,
+  .guest-plan-prompt p,
+  .donut-inner span,
+  .tips-text p,
+  .dashboard-upcoming-list span,
+  .dashboard-panel-footnote
+) {
+  color: #4E5E39 !important;
+}
+
+.layout-shell .content .dashboard .dashboard-eyebrow,
+.layout-shell .content .assigned-doctor-card .assigned-doctor-body span {
+  color: #3C907F !important;
+}
+
+.layout-shell .content .reference-dashboard .chart-line {
+  stroke: #3C907F !important;
+  filter: none !important;
+}
+
+.layout-shell .content .reference-dashboard .donut-ring {
+  background: conic-gradient(#3C907F 0% var(--progress, 0%), rgba(135, 139, 102, 0.25) var(--progress, 0%) 100%) !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .upcoming-appointments-card .dashboard-upcoming-list li {
+  border-color: rgba(60, 144, 127, 0.26) !important;
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .upcoming-appointments-card .dashboard-upcoming-status {
+  color: #355B32 !important;
+}
+
+.layout-shell .content .upcoming-appointments-card .dashboard-upcoming-status.status-pendiente {
+  color: #8A681B !important;
+}
+
+.layout-shell .content .assigned-doctor-avatar {
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+.layout-shell .content .appointment-empty svg {
+  color: #7C8449 !important;
+}
+
+/* =====================================================================
+   DISEÑOS INDIVIDUALES DE TARJETAS SOLO PARA EL DASHBOARD (TODAS LAS VISTAS)
+   Las tarjetas de las demás secciones mantienen su estilo intacto.
+   ===================================================================== */
+.layout-shell .content .dashboard .hero-banner::after,
+.layout-shell .content .dashboard .dashboard-hero::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Contraste de íconos, barras y enlaces en todos los paneles del dashboard */
+.layout-shell .content .dashboard .role-metric-icon {
+  border-color: rgba(102, 121, 66, 0.35) !important;
+  background-color: #DCD99E !important;
+  color: #3E4C22 !important;
+}
+
+.layout-shell .content .dashboard .role-metric.is-rose .role-metric-icon {
+  border-color: #D7A19A !important;
+  background-color: #F3DEDA !important;
+  color: #7C302A !important;
+}
+
+.layout-shell .content .dashboard .role-metric-icon svg,
+.layout-shell .content .dashboard .kpi-icon-circle svg {
+  color: inherit !important;
+}
+
+.layout-shell .content .dashboard .dashboard-panel-heading > svg {
+  color: #3C907F !important;
+}
+
+.layout-shell .content .dashboard .dashboard-quick-actions > a small {
+  color: #4E5E39 !important;
+}
+
+.layout-shell .content .dashboard .role-bar-fill {
+  background: linear-gradient(90deg, #3C907F, #667942) !important;
+}
+
+.layout-shell .content .dashboard .role-bar-fill.role-medico {
+  background: linear-gradient(90deg, #3C907F, #68B09A) !important;
+}
+
+.layout-shell .content .dashboard .role-bar-fill.role-usuario {
+  background: linear-gradient(90deg, #667942, #98AB6E) !important;
+}
+
+.layout-shell .content .dashboard .tips-card :is(.link-pill, .tag-pill):hover {
+  border-color: #667942 !important;
+  background: #667942 !important;
+  color: #ffffff !important;
+}
+
+/* 1. Tarjeta superior (Hero banner de paciente/médico/invitado y admin/superusuario) */
+.layout-shell .content .dashboard :is(.hero-banner, .dashboard-hero) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='hc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23DFABA0'/%3E%3Cstop offset='100%25' stop-color='%23D28B7F'/%3E%3C/linearGradient%3E%3ClinearGradient id='ho' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23B4BA7A'/%3E%3Cstop offset='100%25' stop-color='%23939E5C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M90 0 C150 20, 190 112, 300 144 L300 0 Z' fill='url(%23hc)'/%3E%3Cpath d='M160 0 C208 16, 242 66, 300 92 L300 0 Z' fill='url(%23ho)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='hh' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23B9BD7F'/%3E%3Cstop offset='100%25' stop-color='%2392A260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 80 C48 12, 160 12, 260 80 Z' fill='url(%23hh)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160' fill='none'%3E%3Cpath d='M0 18 C72 54, 88 124, 224 156' stroke='%23E6B4AB' stroke-width='1.8' opacity='0.55'/%3E%3Cpath d='M0 58 C46 66, 84 115, 118 160 L0 160 Z' fill='%23DCE2CA' opacity='0.72'/%3E%3Cpath d='M0 94 C36 104, 58 134, 74 160' stroke='%23C2CCB0' stroke-width='1.5' opacity='0.55'/%3E%3C/svg%3E") !important;
+  background-position: right top, 68% bottom, left bottom !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  background-size: min(240px, 28%) auto, min(220px, 24%) auto, min(260px, 32%) auto !important;
+}
+
+/* 2. Tarjeta KPI 1 (fondo salvia claro + ondas derecha en salvia, coral y pino) */
+.layout-shell .content .dashboard :is(.kpi-row .kpi-card, .role-metrics-grid .role-metric):nth-child(1) {
+  background-color: #E6EAD4 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' fill='none'%3E%3Cpath d='M292 0 C272 36, 268 66, 286 96 L320 96 L320 0 Z' fill='%23B4BA7F' opacity='0.65'/%3E%3Cpath d='M86 150 C162 112, 232 95, 320 0 L320 150 Z' fill='%23B4BA7F' opacity='0.9'/%3E%3Cpath d='M122 150 C180 108, 240 82, 320 26 L320 66 C254 96, 205 122, 168 150 Z' fill='%23E1A096' opacity='0.92'/%3E%3Cpath d='M168 150 C208 118, 250 96, 282 88 C254 114, 224 134, 198 150 Z' fill='%235E8068'/%3E%3Cpath d='M196 150 C236 122, 276 96, 320 64 L320 150 Z' fill='%23A2AA6E'/%3E%3C/svg%3E") !important;
+  background-position: right bottom !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+
+.layout-shell .content .dashboard :is(.kpi-row .kpi-card, .role-metrics-grid .role-metric):nth-child(1) :is(.kpi-icon-circle, .role-metric-icon) {
+  border-color: rgba(60, 144, 127, 0.35) !important;
+  background-color: #FFF9EF !important;
+  color: #3E4C22 !important;
+}
+
+/* 3. Tarjeta KPI 2 (fondo arena + corazón tenue + cinta dorada a salvia) */
+.layout-shell .content .dashboard :is(.kpi-row .kpi-card, .role-metrics-grid .role-metric):nth-child(2) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 140' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='ht' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23EADCD0'/%3E%3Cstop offset='100%25' stop-color='%23F4EBE2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M80 124 C30 92, 12 60, 14 38 C16 16, 40 6, 62 18 C72 24, 78 32, 80 38 C82 32, 88 24, 98 18 C120 6, 144 16, 146 38 C148 60, 130 92, 80 124 Z' fill='url(%23ht)' opacity='0.65'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23ECCE8D'/%3E%3Cstop offset='58%25' stop-color='%23E5CE95'/%3E%3Cstop offset='100%25' stop-color='%23B4B97E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 42 C42 118, 126 146, 208 134 C254 126, 290 104, 320 68 L320 92 C282 128, 224 150, 155 150 C80 150, 26 122, 0 64 Z' fill='url(%23g2)'/%3E%3C/svg%3E") !important;
+  background-position: 70% 45%, center bottom !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: auto 84%, 100% 100% !important;
+}
+
+/* 4. Tarjeta KPI 3 (fondo arena + arco rubor sutil + colinas salvia suaves) */
+.layout-shell .content .dashboard :is(.kpi-row .kpi-card, .role-metrics-grid .role-metric):nth-child(3) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' fill='none'%3E%3Cpath d='M218 0 C180 44, 152 96, 136 150 L154 150 C170 96, 198 46, 238 0 Z' fill='%23EED2C9' opacity='0.65'/%3E%3Cpath d='M72 150 C148 118, 228 90, 320 42 L320 150 Z' fill='%23DCE4CC' opacity='0.88'/%3E%3Cpath d='M148 150 C202 124, 258 108, 320 96 L320 150 Z' fill='%23CDD8BC' opacity='0.82'/%3E%3C/svg%3E") !important;
+  background-position: right bottom !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+
+/* 5. Tarjeta KPI 4 (fondo arena + anillo tenue + onda coral inferior) */
+.layout-shell .content .dashboard :is(.kpi-row .kpi-card, .role-metrics-grid .role-metric):nth-child(4) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 150' fill='none'%3E%3Ccircle cx='98' cy='76' r='64' stroke='%23EED2C9' stroke-width='9' opacity='0.55'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' fill='none'%3E%3Cpath d='M180 150 C228 112, 276 82, 320 56 L320 150 Z' fill='%23F2D8CA' opacity='0.62'/%3E%3Cpath d='M18 150 C102 126, 206 130, 266 102 C292 90, 308 70, 320 44 L320 88 C296 122, 256 144, 194 150 Z' fill='%23E19E93'/%3E%3C/svg%3E") !important;
+  background-position: 34% center, right bottom !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: auto 96%, 100% 100% !important;
+}
+
+/* 6. Paneles izquierdos y amplios (tamaño de esquina acotado para no invadir textos, tablas ni gráficas) */
+.layout-shell .content .dashboard :is(
+  .analytics-card,
+  .role-distribution,
+  .dashboard-recent-panel,
+  .bottom-row .card:nth-child(1)
+) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 130' fill='none'%3E%3Ccircle cx='130' cy='130' r='106' stroke='%23E5BFB6' stroke-width='2.2' opacity='0.58'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' fill='none'%3E%3Cpath d='M84 160 C138 112, 168 62, 184 0 L220 0 L220 160 Z' fill='%23DC9C90' opacity='0.88'/%3E%3Cpath d='M94 160 C140 128, 182 104, 220 72 L220 160 Z' fill='%23EDC469' opacity='0.92'/%3E%3C/svg%3E") !important;
+  background-position: 44% bottom, right bottom !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: min(210px, 44%) auto, min(145px, 34%) auto !important;
+}
+
+/* 7. Paneles derechos (salvia claro + arco circular + domo pino discreto + ondas oliva y ámbar en esquina) */
+.layout-shell .content .dashboard :is(
+  .tips-card,
+  .dashboard-quick-actions,
+  .bottom-row .card:nth-child(2),
+  .bottom-row .card:nth-child(4)
+) {
+  background-color: #E6EAD4 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 130' fill='none'%3E%3Ccircle cx='130' cy='130' r='106' stroke='%23DFBAB0' stroke-width='2.2' opacity='0.55'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' fill='none'%3E%3Ccircle cx='60' cy='60' r='52' fill='%233A6345' opacity='0.88'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160' fill='none'%3E%3Cpath d='M86 160 C142 114, 174 68, 192 16 C204 8, 214 4, 220 0 L220 160 Z' fill='%23B3B87B' opacity='0.9'/%3E%3Cpath d='M98 160 C144 128, 184 106, 220 76 L220 160 Z' fill='%23EDC469' opacity='0.92'/%3E%3C/svg%3E") !important;
+  background-position: 44% bottom, 14% bottom, right bottom !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  background-size: min(210px, 44%) auto, 64px auto, min(145px, 34%) auto !important;
+}
+
+/* En tarjetas compactas de la fila inferior se mantiene el fondo despejado detrás de botones y listas */
+.layout-shell .content .dashboard .bottom-row .card:nth-child(4) {
+  background-position: 52% bottom, right 72px bottom, right bottom !important;
+  background-size: min(170px, 42%) auto, 48px auto, 108px auto !important;
+}
+
+.layout-shell .content .dashboard .bottom-row .card:nth-child(2) {
+  background-position: 48% bottom, 14% bottom, right bottom !important;
+  background-size: min(170px, 42%) auto, 46px auto, 108px auto !important;
+}
+
+/* Tarjeta 3 de la fila inferior (IMC / Nutriólogo asignado): arena + arco rubor + colinas salvia */
+.layout-shell .content .dashboard .bottom-row .card:nth-child(3) {
+  background-color: #F6EFE2 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 130' fill='none'%3E%3Ccircle cx='130' cy='130' r='106' stroke='%23E5BFB6' stroke-width='2.2' opacity='0.52'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' fill='none'%3E%3Cpath d='M92 150 C162 118, 232 94, 320 48 L320 150 Z' fill='%23DCE4CC' opacity='0.88'/%3E%3Cpath d='M162 150 C212 126, 264 110, 320 98 L320 150 Z' fill='%23CDD8BC' opacity='0.82'/%3E%3C/svg%3E") !important;
+  background-position: 44% bottom, right bottom !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: min(170px, 42%) auto, 100% 100% !important;
+}
+
+/* Contraste de pills y fecha dentro de tarjetas del dashboard */
+.layout-shell .content .dashboard .tips-card :is(.tag-pill, .filter-pill) {
+  background: #FFF9EF !important;
+}
+
+.layout-shell .content .dashboard .date-box {
+  border-color: rgba(60, 144, 127, 0.3) !important;
+  background: #E8E9D1 !important;
+  color: #3E4C22 !important;
+}
+
+/* Evita que las reglas globales de grupos y contenedores con iconos se filtren a las tarjetas. */
+.layout-shell .content .dashboard .title-group {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.layout-shell .content .dashboard :is(.card, .dashboard-panel, .role-metric) .accent-icon {
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #7C8449 !important;
+}
+
+.layout-shell .content .dashboard .kpi-row .kpi-card .kpi-icon-circle,
+.layout-shell .content .dashboard .role-metrics-grid .role-metric .role-metric-icon {
+  border-color: rgba(60, 144, 127, 0.35) !important;
+  background: #CAC687 !important;
+  color: #7C8449 !important;
+}
+
+.layout-shell .content .dashboard .kpi-row .kpi-card:nth-child(1) .kpi-icon-circle {
+  background: #CAC687 !important;
+}
+
+.layout-shell .content .dashboard :is(.kpi-icon-circle, .role-metric-icon) svg {
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.layout-shell .content .dashboard :is(
+  .kpi-row .kpi-card,
+  .role-metrics-grid .role-metric
+):nth-child(n) {
+  background: linear-gradient(135deg, #FFF9EF 0%, #E6EAD4 100%) !important;
+}
+
+.layout-shell .content .dashboard .date-box svg {
+  color: #3E4C22 !important;
 }

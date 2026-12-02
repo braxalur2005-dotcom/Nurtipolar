@@ -1,0 +1,6 @@
+{
+  "appId": "com.nutripolar.app",
+  "appName": "NutriPolar",
+  "webDir": "frontend/build",
+  "bundledWebRuntime": false
+}
