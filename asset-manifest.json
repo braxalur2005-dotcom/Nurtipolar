@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/Nurtipolar/static/css/main.b90d6eb9.css",
-    "main.js": "/Nurtipolar/static/js/main.ffae96ea.js",
+    "main.js": "/Nurtipolar/static/js/main.004bd8bb.js",
     "static/css/311.409efb2a.chunk.css": "/Nurtipolar/static/css/311.409efb2a.chunk.css",
     "static/js/311.6cf413cf.chunk.js": "/Nurtipolar/static/js/311.6cf413cf.chunk.js",
     "static/css/897.14c49c12.chunk.css": "/Nurtipolar/static/css/897.14c49c12.chunk.css",
@@ -43,7 +43,7 @@
     "static/media/bowl-chia.webp": "/Nurtipolar/static/media/bowl-chia.ef5202f4a20ad9c8b81c.webp",
     "index.html": "/Nurtipolar/index.html",
     "main.b90d6eb9.css.map": "/Nurtipolar/static/css/main.b90d6eb9.css.map",
-    "main.ffae96ea.js.map": "/Nurtipolar/static/js/main.ffae96ea.js.map",
+    "main.004bd8bb.js.map": "/Nurtipolar/static/js/main.004bd8bb.js.map",
     "311.409efb2a.chunk.css.map": "/Nurtipolar/static/css/311.409efb2a.chunk.css.map",
     "311.6cf413cf.chunk.js.map": "/Nurtipolar/static/js/311.6cf413cf.chunk.js.map",
     "897.14c49c12.chunk.css.map": "/Nurtipolar/static/css/897.14c49c12.chunk.css.map",
@@ -78,6 +78,6 @@
   },
   "entrypoints": [
     "static/css/main.b90d6eb9.css",
-    "static/js/main.ffae96ea.js"
+    "static/js/main.004bd8bb.js"
   ]
 }
