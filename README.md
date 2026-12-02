@@ -53,8 +53,6 @@ El instalador de Windows se genera en `dist/`. La aplicación de escritorio incl
 3. En Render configura `MONGO_URI` con la URL de tu base de datos y `SUPERUSER_EMAIL` con el correo de la cuenta que debe ser superusuario. Render genera `SESSION_SECRET`.
 4. Espera a que el health check de `/api/health` responda correctamente y copia la URL HTTPS del servicio.
 
-El Blueprint usa el plan gratuito de Render. Es útil para pruebas, pero el servicio se duerme tras 15 minutos sin tráfico y puede tardar cerca de un minuto en despertar; Render no lo recomienda para producción. Revisa los límites vigentes de uso y tráfico en tu cuenta.
-
 No guardes claves reales en `render.yaml`, `.env.example` ni en el repositorio. Usa las variables secretas del panel de Render.
 
 ## Preparar Android e iPhone
