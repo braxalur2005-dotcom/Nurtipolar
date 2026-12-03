@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/Nurtipolar/static/css/main.b90d6eb9.css",
-    "main.js": "/Nurtipolar/static/js/main.004bd8bb.js",
-    "static/css/311.409efb2a.chunk.css": "/Nurtipolar/static/css/311.409efb2a.chunk.css",
-    "static/js/311.6cf413cf.chunk.js": "/Nurtipolar/static/js/311.6cf413cf.chunk.js",
+    "main.css": "/Nurtipolar/static/css/main.0a822da1.css",
+    "main.js": "/Nurtipolar/static/js/main.2d7cdd96.js",
+    "static/css/918.e55ea22b.chunk.css": "/Nurtipolar/static/css/918.e55ea22b.chunk.css",
+    "static/js/918.96d651b4.chunk.js": "/Nurtipolar/static/js/918.96d651b4.chunk.js",
     "static/css/897.14c49c12.chunk.css": "/Nurtipolar/static/css/897.14c49c12.chunk.css",
     "static/js/897.95f3487b.chunk.js": "/Nurtipolar/static/js/897.95f3487b.chunk.js",
     "static/css/58.19410b54.chunk.css": "/Nurtipolar/static/css/58.19410b54.chunk.css",
@@ -21,8 +21,8 @@
     "static/js/557.b68222bd.chunk.js": "/Nurtipolar/static/js/557.b68222bd.chunk.js",
     "static/css/20.59c8788c.chunk.css": "/Nurtipolar/static/css/20.59c8788c.chunk.css",
     "static/js/20.640d1a92.chunk.js": "/Nurtipolar/static/js/20.640d1a92.chunk.js",
-    "static/css/69.9d708790.chunk.css": "/Nurtipolar/static/css/69.9d708790.chunk.css",
-    "static/js/69.500bdbda.chunk.js": "/Nurtipolar/static/js/69.500bdbda.chunk.js",
+    "static/css/232.ef7f133a.chunk.css": "/Nurtipolar/static/css/232.ef7f133a.chunk.css",
+    "static/js/232.edb104a7.chunk.js": "/Nurtipolar/static/js/232.edb104a7.chunk.js",
     "static/css/373.81b0483d.chunk.css": "/Nurtipolar/static/css/373.81b0483d.chunk.css",
     "static/js/373.191145e4.chunk.js": "/Nurtipolar/static/js/373.191145e4.chunk.js",
     "static/css/49.d3828934.chunk.css": "/Nurtipolar/static/css/49.d3828934.chunk.css",
@@ -42,10 +42,10 @@
     "static/media/card-art.jpg": "/Nurtipolar/static/media/card-art.e17294392a815d112350.jpg",
     "static/media/bowl-chia.webp": "/Nurtipolar/static/media/bowl-chia.ef5202f4a20ad9c8b81c.webp",
     "index.html": "/Nurtipolar/index.html",
-    "main.b90d6eb9.css.map": "/Nurtipolar/static/css/main.b90d6eb9.css.map",
-    "main.004bd8bb.js.map": "/Nurtipolar/static/js/main.004bd8bb.js.map",
-    "311.409efb2a.chunk.css.map": "/Nurtipolar/static/css/311.409efb2a.chunk.css.map",
-    "311.6cf413cf.chunk.js.map": "/Nurtipolar/static/js/311.6cf413cf.chunk.js.map",
+    "main.0a822da1.css.map": "/Nurtipolar/static/css/main.0a822da1.css.map",
+    "main.2d7cdd96.js.map": "/Nurtipolar/static/js/main.2d7cdd96.js.map",
+    "918.e55ea22b.chunk.css.map": "/Nurtipolar/static/css/918.e55ea22b.chunk.css.map",
+    "918.96d651b4.chunk.js.map": "/Nurtipolar/static/js/918.96d651b4.chunk.js.map",
     "897.14c49c12.chunk.css.map": "/Nurtipolar/static/css/897.14c49c12.chunk.css.map",
     "897.95f3487b.chunk.js.map": "/Nurtipolar/static/js/897.95f3487b.chunk.js.map",
     "58.19410b54.chunk.css.map": "/Nurtipolar/static/css/58.19410b54.chunk.css.map",
@@ -62,8 +62,8 @@
     "557.b68222bd.chunk.js.map": "/Nurtipolar/static/js/557.b68222bd.chunk.js.map",
     "20.59c8788c.chunk.css.map": "/Nurtipolar/static/css/20.59c8788c.chunk.css.map",
     "20.640d1a92.chunk.js.map": "/Nurtipolar/static/js/20.640d1a92.chunk.js.map",
-    "69.9d708790.chunk.css.map": "/Nurtipolar/static/css/69.9d708790.chunk.css.map",
-    "69.500bdbda.chunk.js.map": "/Nurtipolar/static/js/69.500bdbda.chunk.js.map",
+    "232.ef7f133a.chunk.css.map": "/Nurtipolar/static/css/232.ef7f133a.chunk.css.map",
+    "232.edb104a7.chunk.js.map": "/Nurtipolar/static/js/232.edb104a7.chunk.js.map",
     "373.81b0483d.chunk.css.map": "/Nurtipolar/static/css/373.81b0483d.chunk.css.map",
     "373.191145e4.chunk.js.map": "/Nurtipolar/static/js/373.191145e4.chunk.js.map",
     "49.d3828934.chunk.css.map": "/Nurtipolar/static/css/49.d3828934.chunk.css.map",
@@ -77,7 +77,7 @@
     "453.7e80e4da.chunk.js.map": "/Nurtipolar/static/js/453.7e80e4da.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.b90d6eb9.css",
-    "static/js/main.004bd8bb.js"
+    "static/css/main.0a822da1.css",
+    "static/js/main.2d7cdd96.js"
   ]
 }
