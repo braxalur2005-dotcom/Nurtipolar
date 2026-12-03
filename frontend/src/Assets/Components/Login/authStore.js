@@ -179,6 +179,13 @@ export async function updateDoctorPatient(recordId, data) {
   });
 }
 
+export async function updateDoctorPatientProgress(recordId, progress) {
+  return request(`/api/doctor/patients/${encodeURIComponent(recordId)}/progress`, {
+    method: 'PATCH',
+    body: JSON.stringify({ progress }),
+  });
+}
+
 export async function deleteDoctorPatient(recordId) {
   await request(`/api/doctor/patients/${encodeURIComponent(recordId)}`, {
     method: 'DELETE',

@@ -1,12 +1,13 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useOutletContext } from 'react-router-dom';
 import Dashboard from './Dashboard.js';
-import { getConsultas, getFoods, getPlans } from '../Login/clinicalApi.js';
+import { getConsultas } from '../Login/clinicalApi.js';
 import {
   getAdminMedicalRecords,
   getDoctorPatients,
   getMedicalRecord,
   getUsers,
+  updateDoctorPatientProgress,
 } from '../Login/authStore.js';
 
 jest.mock('react-router-dom', () => {
@@ -19,8 +20,6 @@ jest.mock('react-router-dom', () => {
 
 jest.mock('../Login/clinicalApi.js', () => ({
   getConsultas: jest.fn(),
-  getPlans: jest.fn(),
-  getFoods: jest.fn(),
 }));
 
 jest.mock('../Login/authStore.js', () => ({
@@ -28,6 +27,7 @@ jest.mock('../Login/authStore.js', () => ({
   getDoctorPatients: jest.fn(),
   getMedicalRecord: jest.fn(),
   getUsers: jest.fn(),
+  updateDoctorPatientProgress: jest.fn(),
 }));
 
 const accounts = [
@@ -39,11 +39,6 @@ const accounts = [
 beforeEach(() => {
   jest.clearAllMocks();
   getConsultas.mockResolvedValue([]);
-  getPlans.mockResolvedValue([{
-    id: 'plan-1', name: 'Plan Hipocalórico', goal: 'Pérdida de grasa', status: 'Activo', adherence: 92,
-    calories: 1850, carbs: 40, protein: 35, fat: 25,
-  }]);
-  getFoods.mockResolvedValue([{ id: 'f1', name: 'Avena' }, { id: 'f2', name: 'Salmón' }]);
   getUsers.mockResolvedValue(accounts);
   getAdminMedicalRecords.mockResolvedValue({
     doctors: [{ id: 'doctor-1', name: 'Dr. Salud' }],
@@ -52,23 +47,57 @@ beforeEach(() => {
       record: {
         id: 'record-1',
         folio: 'POL-123',
-        assignedDoctor: { name: 'Dr. Salud' },
+        assignedDoctor: { id: 'doctor-1', name: 'Dr. Salud' },
         completedAt: null,
         data: {},
+        progress: {},
       },
     }],
   });
   getDoctorPatients.mockResolvedValue([{
     id: 'record-1',
+    age: 35,
     name: 'Luis Paciente',
     reason: 'Dolor de cabeza',
     folio: 'POL-123',
+    progress: {
+      heightCm: 170,
+      targetWeight: 70,
+      weightHistory: [
+        { date: '2026-01-01', weight: 80 },
+        { date: '2026-02-01', weight: 78 },
+      ],
+      indicators: {
+        hydration: { value: 1.5, target: 2 },
+        protein: { value: 80, target: 100 },
+        fiber: { value: 20, target: 25 },
+        activity: { value: 120, target: 150 },
+        sleep: { value: 7, target: 8 },
+        adherence: { value: 85, target: 100 },
+      },
+    },
   }]);
   getMedicalRecord.mockResolvedValue({
     record: {
       completedAt: null,
       data: { nombreCompleto: 'Luis Paciente' },
       assignedDoctor: { name: 'Dra. Salud' },
+      progress: {
+        heightCm: 170,
+        targetWeight: 70,
+        weightHistory: [
+          { date: '2026-01-01', weight: 80 },
+          { date: '2026-02-01', weight: 78 },
+        ],
+        indicators: {
+          hydration: { value: 1.5, target: 2 },
+          protein: { value: 80, target: 100 },
+          fiber: { value: 20, target: 25 },
+          activity: { value: 120, target: 150 },
+          sleep: { value: 7, target: 8 },
+          adherence: { value: 85, target: 100 },
+        },
+      },
     },
   });
 });
@@ -86,6 +115,10 @@ test('superuser dashboard summarizes accounts and recent medical records', async
 });
 
 test('administrator dashboard shows account metrics and quick actions', async () => {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  getConsultas.mockResolvedValue([
+    { date: `${currentMonth}-10`, status: 'Completada' },
+  ]);
   useOutletContext.mockReturnValue({
     user: { id: 'admin-1', name: 'Ana Admin', role: 'administrador' },
   });
@@ -93,8 +126,26 @@ test('administrator dashboard shows account metrics and quick actions', async ()
 
   expect(await screen.findByText('Distribución de cuentas')).toBeInTheDocument();
   expect(screen.getByText('Últimas cuentas')).toBeInTheDocument();
+  expect(screen.getByText('Consultas realizadas por mes')).toBeInTheDocument();
+  expect(screen.getByText('Estado de las consultas')).toBeInTheDocument();
+  const monthlyChartToggle = screen.getByRole('button', { name: 'Mostrar gráfica: Consultas realizadas por mes' });
+  fireEvent.click(monthlyChartToggle);
+  const monthlyChart = await screen.findByRole('img', { name: /Consultas completadas por mes/ });
+  expect(monthlyChart.querySelector('.dashboard-chart-line')).toHaveStyle('--series-color: #67e89d');
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar gráfica: Consultas realizadas por mes' }));
+  expect(screen.queryByRole('img', { name: /Consultas completadas por mes/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Estado de las consultas' }));
+  expect(await screen.findByRole('img', { name: 'Distribución de consultas por estado' })).toBeInTheDocument();
+  const accountMetrics = within(screen.getByRole('region', { name: 'Resumen de cuentas' }));
+  expect(accountMetrics.getByText('Pacientes registrados')).toBeInTheDocument();
+  expect(accountMetrics.getByText('Nutriólogos')).toBeInTheDocument();
+  expect(accountMetrics.getByText('Consultas del mes')).toBeInTheDocument();
+  expect(accountMetrics.getByText('Cuentas inactivas')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /histograma/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /radar|indicadores nutricionales/i })).not.toBeInTheDocument();
+  expect(getConsultas).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('link', { name: /Administrar usuarios/i })).toHaveAttribute('href', '/usuarios');
-  expect(getAdminMedicalRecords).not.toHaveBeenCalled();
+  expect(getAdminMedicalRecords).toHaveBeenCalledTimes(1);
 });
 
 test('doctor dashboard highlights patient activity and registration', async () => {
@@ -104,15 +155,76 @@ test('doctor dashboard highlights patient activity and registration', async () =
   render(<Dashboard />);
 
   expect(await screen.findByText('Seguimientos recientes')).toBeInTheDocument();
+  const doctorMetrics = within(screen.getByRole('region', { name: 'Resumen de pacientes' }));
+  expect(doctorMetrics.getByText('Pacientes asignados', { selector: 'p' })).toBeInTheDocument();
+  expect(doctorMetrics.getByText('Pacientes activos')).toBeInTheDocument();
+  expect(doctorMetrics.getByText('Edad promedio')).toBeInTheDocument();
+  expect(doctorMetrics.getByText('35 años')).toBeInTheDocument();
+  expect(doctorMetrics.getByText('Peso promedio')).toBeInTheDocument();
+  expect(doctorMetrics.getByText('78 kg')).toBeInTheDocument();
+  expect(doctorMetrics.getByText('Consultas del mes')).toBeInTheDocument();
   expect(screen.getByText('Dolor de cabeza')).toBeInTheDocument();
   expect(screen.getByText('Consejos de nutrición')).toBeInTheDocument();
   expect(screen.getByText('Próximas citas')).toBeInTheDocument();
-  expect(screen.getByText('IMC del paciente')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Evolución del peso del paciente' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Clasificación de IMC' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Registrar seguimiento nutricional' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Evolución del peso del paciente' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Clasificación de IMC' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Evolución del peso del paciente' }));
+  const doctorWeightChart = await screen.findByRole('img', { name: /Evolución del peso y peso objetivo de Luis Paciente/ });
+  const doctorMarkers = Array.from(doctorWeightChart.querySelectorAll('.dashboard-chart-marker'));
+  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#67e89d')).toBe(true);
+  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#f7c75d')).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Clasificación de IMC' }));
+  expect(await screen.findByRole('img', { name: 'Distribución de pacientes adultos por clasificación de IMC' })).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /histograma|radar/i })).not.toBeInTheDocument();
   expect(screen.getByText('Seguimientos recientes')).toBeInTheDocument();
-  expect(screen.getByRole('img', { name: '100% de pacientes con motivo registrado' })).toBeInTheDocument();
   // Un solo botón por destino: planes aparece una vez y Reportes ya no se ofrece al nutriólogo
   expect(screen.getAllByRole('link', { name: /planes nutricionales/i })).toHaveLength(1);
   expect(screen.queryByRole('link', { name: /reportes/i })).not.toBeInTheDocument();
+});
+
+test('doctor can save a measurement with its objectives from the dashboard', async () => {
+  useOutletContext.mockReturnValue({
+    user: { id: 'doctor-1', name: 'Dr. Salud', role: 'medico' },
+  });
+  updateDoctorPatientProgress.mockResolvedValue({
+    patient: {
+      id: 'record-1',
+      name: 'Luis Paciente',
+      progress: {
+        heightCm: 170,
+        targetWeight: 70,
+        weightHistory: [{ date: '2026-03-01', weight: 77 }],
+        indicators: {
+          hydration: { value: 1.5, target: 2 },
+          protein: { value: 80, target: 100 },
+          fiber: { value: 20, target: 25 },
+          activity: { value: 120, target: 150 },
+          sleep: { value: 7, target: 8 },
+          adherence: { value: 85, target: 100 },
+        },
+      },
+    },
+  });
+  render(<Dashboard />);
+
+  fireEvent.change(await screen.findByLabelText('Peso actual (kg)'), { target: { value: '77' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar seguimiento' }));
+
+  await waitFor(() => expect(updateDoctorPatientProgress).toHaveBeenCalledWith(
+    'record-1',
+    expect.objectContaining({
+      weight: 77,
+      targetWeight: 70,
+      heightCm: 170,
+      indicators: expect.objectContaining({
+        hydration: { value: 1.5, target: 2 },
+        adherence: { value: 85, target: 100 },
+      }),
+    }),
+  ));
 });
 
 test('patient dashboard centers on their plan, appointments and doctor, with no expediente links', async () => {
@@ -122,13 +234,35 @@ test('patient dashboard centers on their plan, appointments and doctor, with no 
   render(<Dashboard />);
 
   expect(await screen.findByText('Consejos de nutrición')).toBeInTheDocument();
-  const planCard = (await screen.findByText('Plan nutricional', { selector: 'p' })).closest('article');
-  expect(within(planCard).getByRole('heading', { name: 'Pérdida de grasa' })).toBeInTheDocument();
-  const adherenceCard = screen.getByText('Adherencia al plan', { selector: 'p' }).closest('article');
-  expect(within(adherenceCard).getByRole('heading', { name: '92%' })).toBeInTheDocument();
-  const foodsCard = screen.getByText('Alimentos asignados', { selector: 'p' }).closest('article');
-  expect(within(foodsCard).getByRole('heading', { name: '2' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Mi plan nutricional' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Histograma de mi peso' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Indicadores nutricionales' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Histograma de mi peso' })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('img', { name: /Histograma vertical de 2 mediciones de peso/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Histograma de mi peso' }));
+  const histogramChart = await screen.findByRole('img', { name: 'Histograma vertical de 2 mediciones de peso' });
+  expect(histogramChart).toBeInTheDocument();
+  expect([...histogramChart.querySelectorAll('.dashboard-histogram-y-ticks > span')].map((tick) => tick.textContent))
+    .toEqual(['1', '0']);
+  expect(histogramChart.querySelectorAll('.dashboard-histogram-gridlines > span')).toHaveLength(4);
+  expect(histogramChart.querySelectorAll('.dashboard-histogram-column > strong')).toHaveLength(0);
+  expect(histogramChart.querySelectorAll('.dashboard-histogram-column')).toHaveLength(3);
+  const histogramBars = histogramChart.querySelector('.dashboard-histogram-bars');
+  const histogramIntervals = histogramChart.querySelector('.dashboard-histogram-intervals');
+  expect(histogramBars.nextElementSibling).toBe(histogramIntervals);
+  expect(histogramIntervals.querySelectorAll('small')).toHaveLength(3);
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar gráfica: Histograma de mi peso' }));
+  expect(screen.queryByRole('img', { name: 'Histograma vertical de 2 mediciones de peso' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Indicadores nutricionales' }));
+  const radarChart = screen.getByRole('img', { name: /Comparación normalizada de los seis indicadores nutricionales/ });
+  expect(radarChart).toBeInTheDocument();
+  const indicatorValues = screen.getByRole('list', { name: 'Cumplimiento por indicador' });
+  expect(within(indicatorValues).getByText('75%')).toBeInTheDocument();
+  expect(screen.getByText('Peso inicial')).toBeInTheDocument();
+  expect(screen.getByText('Peso actual')).toBeInTheDocument();
+  expect(screen.getByText('Peso objetivo')).toBeInTheDocument();
+  expect(screen.getByText('IMC actual')).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /Evolución del peso y peso objetivo/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /Distribución de pacientes adultos/ })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Nutriólogo asignado' })).toBeInTheDocument();
   expect(screen.getByText('Próximas citas')).toBeInTheDocument();
   expect(screen.getByText('Mi consulta')).toBeInTheDocument();

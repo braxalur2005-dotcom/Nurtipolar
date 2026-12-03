@@ -73,6 +73,15 @@ const PHONE_COUNTRY_CODES = new Set([
 ]);
 const MAX_MEDICAL_FIELD_WORDS = 500;
 const MAX_MEDICAL_FIELD_CHARACTERS = 25000;
+const PROGRESS_INDICATOR_MAXIMUMS = {
+  hydration: 20,
+  protein: 500,
+  fiber: 300,
+  activity: 10000,
+  sleep: 24,
+  adherence: 100,
+};
+const PROGRESS_INDICATORS = Object.keys(PROGRESS_INDICATOR_MAXIMUMS);
 const MEDICAL_RECORD_FIELDS = [
   "nombreCompleto", "fechaNacimiento", "edad", "sexualmenteActivo", "estadoCivil",
   "ocupacion", "escolaridad", "residencia", "grupoSanguineo", "alergias",
@@ -265,11 +274,12 @@ function validateAvatar(value) {
   return { avatar: value };
 }
 
-function publicMedicalRecord(record) {
+function publicMedicalRecord(record, { includeProgress = true } = {}) {
   return {
     id: record._id.toString(),
     folio: record.folio,
     data: record.data,
+    ...(includeProgress ? { progress: record.progress || {} } : {}),
     completedAt: record.completedAt,
     updatedAt: record.updatedAt,
     assignedDoctor: record.assignedDoctor
@@ -288,6 +298,49 @@ function publicMedicalRecord(record) {
         clinicAddress: record.assignedDoctor.clinicAddress || "",
       }
       : null,
+  };
+}
+
+function validatePatientProgress(progress) {
+  if (!progress || typeof progress !== "object" || Array.isArray(progress)) {
+    return { error: "Los datos de seguimiento nutricional no son válidos." };
+  }
+  const { date, weight, heightCm, targetWeight, indicators } = progress;
+  const parsedDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? new Date(`${date}T00:00:00.000Z`) : null;
+  const validDate = parsedDate
+    && Number.isFinite(parsedDate.getTime())
+    && parsedDate.toISOString().slice(0, 10) === date
+    && date <= new Date().toISOString().slice(0, 10);
+  if (
+    !validDate
+    || !Number.isFinite(weight) || weight < 20 || weight > 400
+    || !Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250
+    || !Number.isFinite(targetWeight) || targetWeight < 20 || targetWeight > 400
+    || !indicators || typeof indicators !== "object" || Array.isArray(indicators)
+    || Object.keys(indicators).length !== PROGRESS_INDICATORS.length
+    || PROGRESS_INDICATORS.some((key) => {
+      const indicator = indicators[key];
+      return !indicator || typeof indicator !== "object" || Array.isArray(indicator)
+        || !Number.isFinite(indicator.value) || indicator.value < 0
+        || indicator.value > PROGRESS_INDICATOR_MAXIMUMS[key]
+        || !Number.isFinite(indicator.target) || indicator.target <= 0
+        || indicator.target > PROGRESS_INDICATOR_MAXIMUMS[key];
+    })
+  ) {
+    return { error: "Revisa la fecha, el peso, la estatura, el objetivo y los seis indicadores nutricionales." };
+  }
+  return {
+    data: {
+      date,
+      weight,
+      heightCm,
+      targetWeight,
+      indicators: Object.fromEntries(PROGRESS_INDICATORS.map((key) => [
+        key,
+        { value: indicators[key].value, target: indicators[key].target },
+      ])),
+    },
   };
 }
 
@@ -380,6 +433,10 @@ function publicDoctorPatient(record) {
     name: patient.name,
     email: patient.email,
     phone: patient.phone || "",
+    isActive: patient.isActive !== false,
+    age: Number(record.data.edad) || null,
+    dateOfBirth: record.data.fechaNacimiento || null,
+    progress: record.progress || {},
     loginLocked: patient.loginLocked === true,
     blockedCount: patient.blockedCount || 0,
     unblockedCount: patient.unblockedCount || 0,
@@ -964,7 +1021,7 @@ app.delete("/api/users/:id", requireAuthenticatedUser, requirePasswordChanged, r
 app.get("/api/doctor/patients", requireAuthenticatedUser, requirePasswordChanged, requireDoctor, async (request, response, next) => {
   try {
     const records = await MedicalRecord.find({ assignedDoctor: request.user._id })
-      .populate("owner", "name email phone loginLocked blockedCount unblockedCount")
+      .populate("owner", "name email phone isActive loginLocked blockedCount unblockedCount")
       .populate("assignedDoctor", "name")
       .sort({ updatedAt: -1 });
     return response.json({ patients: records.map(publicDoctorPatient) });
@@ -1039,7 +1096,7 @@ app.post("/api/doctor/patients", requireAuthenticatedUser, requirePasswordChange
     };
     await medicalRecord.save();
     const record = await MedicalRecord.findById(medicalRecord._id)
-      .populate("owner", "name email phone loginLocked blockedCount unblockedCount")
+      .populate("owner", "name email phone isActive loginLocked blockedCount unblockedCount")
       .populate("assignedDoctor", "name email phone avatar professionalTitle specialty professionalLicense professionalBio clinicAddress");
     await notifyRoles(["administrador", SUPERUSER_ROLE], {
       type: "expediente",
@@ -1069,7 +1126,7 @@ app.get("/api/doctor/patients/:id", requireAuthenticatedUser, requirePasswordCha
     const record = await MedicalRecord.findOne({
       _id: request.params.id,
       assignedDoctor: request.user._id,
-    }).populate("owner", "name email phone loginLocked blockedCount unblockedCount")
+    }).populate("owner", "name email phone isActive loginLocked blockedCount unblockedCount")
       .populate("assignedDoctor", "name email phone avatar professionalTitle specialty professionalLicense professionalBio clinicAddress");
     if (!record) return response.status(404).json({ message: "No se encontró el expediente asignado a este nutriólogo." });
     return response.json({
@@ -1128,7 +1185,42 @@ app.patch("/api/doctor/patients/:id", requireAuthenticatedUser, requirePasswordC
     record.data = { ...record.data, ...validatedData.data };
     await record.save();
     const updatedRecord = await MedicalRecord.findById(record._id)
-      .populate("owner", "name email phone loginLocked blockedCount unblockedCount")
+      .populate("owner", "name email phone isActive loginLocked blockedCount unblockedCount")
+      .populate("assignedDoctor", "name");
+    return response.json({
+      patient: publicDoctorPatient(updatedRecord),
+      record: publicMedicalRecord(updatedRecord),
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.patch("/api/doctor/patients/:id/progress", requireAuthenticatedUser, requirePasswordChanged, requireDoctor, async (request, response, next) => {
+  if (!mongoose.isValidObjectId(request.params.id)) {
+    return response.status(400).json({ message: "Selecciona un expediente válido." });
+  }
+  const validatedProgress = validatePatientProgress(request.body?.progress);
+  if (validatedProgress.error) {
+    return response.status(400).json({ message: validatedProgress.error });
+  }
+
+  try {
+    const record = await MedicalRecord.findOne({
+      _id: request.params.id,
+      assignedDoctor: request.user._id,
+    });
+    if (!record) return response.status(404).json({ message: "No se encontró el expediente asignado a este nutriólogo." });
+    record.progress.weightHistory.push({
+      date: validatedProgress.data.date,
+      weight: validatedProgress.data.weight,
+    });
+    record.progress.heightCm = validatedProgress.data.heightCm;
+    record.progress.targetWeight = validatedProgress.data.targetWeight;
+    record.progress.indicators = validatedProgress.data.indicators;
+    await record.save();
+    const updatedRecord = await MedicalRecord.findById(record._id)
+      .populate("owner", "name email phone isActive loginLocked blockedCount unblockedCount")
       .populate("assignedDoctor", "name");
     return response.json({
       patient: publicDoctorPatient(updatedRecord),
@@ -1164,7 +1256,7 @@ app.get("/api/admin/medical-records", requireAuthenticatedUser, requirePasswordC
       owner: { $in: patients.map((patient) => patient._id) },
     }).populate("assignedDoctor", "name email");
     const recordsByOwner = new Map(
-      records.map((record) => [record.owner.toString(), publicMedicalRecord(record)]),
+      records.map((record) => [record.owner.toString(), publicMedicalRecord(record, { includeProgress: false })]),
     );
     const doctors = await User.find({ role: "medico" })
       .select("name email isActive")

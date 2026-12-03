@@ -1376,7 +1376,7 @@ body,
     padding-bottom: calc(5.4rem + env(safe-area-inset-bottom));
   }
   .layout-shell.nav-many .layout-body {
-    padding-bottom: calc(8.6rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(5.4rem + env(safe-area-inset-bottom));
   }
   .layout-shell .main-panel {
     height: 100%;
@@ -1398,7 +1398,7 @@ body,
   .layout-shell .topbar .patient-search { flex: 1 1 0; width: 0; min-width: 80px; max-width: none; margin: 0 0.25rem; }
   .layout-shell .topbar .patient-search input { min-width: 0; }
 
-  /* Menú fijo abajo */
+  /* Navegación inferior desplazable para mantener visibles las etiquetas en móvil */
   .layout-shell .sidebar,
   .layout-shell.sidebar-collapsed .sidebar {
     position: fixed;
@@ -1409,9 +1409,9 @@ body,
     z-index: 50;
     display: flex;
     flex-direction: row;
-    flex-wrap: wrap;
-    align-content: center;
-    justify-content: center;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
     gap: 0.15rem;
     width: 100%;
     flex: none;
@@ -1419,7 +1419,7 @@ body,
     height: auto;
     max-height: none;
     box-sizing: border-box;
-    padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+    padding: 0.3rem 0.4rem calc(0.3rem + env(safe-area-inset-bottom));
     overflow: visible;
     border: 0;
     border-top: 1px solid rgba(110, 242, 163, 0.22);
@@ -1430,56 +1430,71 @@ body,
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
   }
 
-  /* Los enlaces y el botón de sesión quedan como iconos de una sola fila (que se parte en dos si hacen falta) */
-  .layout-shell .sidebar .nav,
-  .layout-shell .sidebar .sidebar-footer { display: contents; }
+  .layout-shell .sidebar .nav {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .layout-shell .sidebar .nav::-webkit-scrollbar { display: none; }
+
+  .layout-shell .sidebar .sidebar-footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
 
   .layout-shell .sidebar .nav-link {
     display: flex;
-    flex: 1 1 40px;
+    flex: 0 0 68px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.15rem;
-    width: auto;
-    min-width: 38px;
-    max-width: 78px;
-    min-height: 46px;
+    gap: 0.12rem;
+    width: 68px;
+    min-width: 68px;
+    max-width: 68px;
+    min-height: 54px;
     margin: 0;
-    padding: 0.3rem 0.15rem;
-    border-radius: 12px;
-    font-size: 0.6rem;
-    line-height: 1.1;
+    padding: 0.25rem 0.2rem;
+    border-radius: 11px;
+    font-size: 0.58rem;
+    line-height: 1.15;
     text-align: center;
+    scroll-snap-align: start;
   }
 
   .layout-shell .sidebar .nav-link svg { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; }
 
-  /* Etiquetas: ocultas a la vista pero disponibles para lectores de pantalla */
   .layout-shell .sidebar .nav-link span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .layout-shell .sidebar .sidebar-auth-error { flex: 1 1 100%; margin: 0; text-align: center; }
-}
-
-/* Tablet: se muestra una etiqueta corta bajo cada icono */
-@media (min-width: 600px) and (max-width: 1024px) {
-  .layout-shell .sidebar .nav-link { flex-basis: 70px; max-width: 104px; }
-  .layout-shell .sidebar .nav-link span {
-    position: static;
+    display: -webkit-box;
     width: 100%;
     height: auto;
     overflow: hidden;
-    clip: auto;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
+
+  .layout-shell .sidebar .sidebar-logout {
+    flex: 0 0 68px;
+    width: 68px;
+    min-width: 68px;
+    max-width: 68px;
+  }
+
+  .layout-shell .sidebar .sidebar-auth-error { flex: 1 1 100%; margin: 0; text-align: center; }
 }
 
 .layout-shell {

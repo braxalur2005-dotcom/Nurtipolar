@@ -5,6 +5,7 @@ import {
   FiArrowUpRight,
   FiBarChart2,
   FiCalendar,
+  FiChevronDown,
   FiClock,
   FiDollarSign,
   FiFileText,
@@ -16,9 +17,26 @@ import {
 } from 'react-icons/fi';
 import otterAppleImage from '../../Picture/nutripolar-complementary-transparent.png';
 import bowlImage from '../../Picture/bowl-chia.webp';
-import { getConsultas, getFoods, getPlans } from '../Login/clinicalApi.js';
-import MacroChart from '../../../Pages/PlanesNutricionales/MacroChart.js';
+import { getConsultas } from '../Login/clinicalApi.js';
 import { formatDate, formatTime, todayIso } from '../../../Pages/Consultas/consultaUtils.js';
+import {
+  EmptyChart,
+  LineChart,
+  PieChart,
+  RadarChart,
+  VerticalHistogram,
+  formatNumber,
+} from './DashboardCharts.js';
+import ProgressEntryForm from './ProgressEntryForm.js';
+import {
+  calculateBmiDistribution,
+  calculateConsultationSummary,
+  calculateRadarSummary,
+  calculateWeightHistogram,
+  calculateWeightProgress,
+  countConsultationsThisMonth,
+  getPatientAge,
+} from './dashboardStats.js';
 import { getRoleKey, isPathBlocked } from '../Layout/navConfig.js';
 import {
   getAdminMedicalRecords,
@@ -89,6 +107,22 @@ function Metric({ icon: Icon, label, value, detail, tone = '', to }) {
   );
 }
 
+function ChartToggleButton({ chartId, label, expanded, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="dashboard-chart-toggle"
+      aria-label={`${expanded ? 'Ocultar' : 'Mostrar'} gráfica: ${label}`}
+      aria-controls={chartId}
+      aria-expanded={expanded}
+      onClick={onToggle}
+    >
+      <FiBarChart2 aria-hidden="true" />
+      <FiChevronDown className={expanded ? 'is-expanded' : ''} aria-hidden="true" />
+    </button>
+  );
+}
+
 function DashboardHeader({ eyebrow, title, description, badge, avatar, actionLabel, actionTo }) {
   return (
     <header className="dashboard-hero">
@@ -118,14 +152,38 @@ function Dashboard() {
   const roleKey = getRoleKey(Boolean(user), user?.role);
   const canGo = (to) => !isPathBlocked(roleKey, to);
   const [consultas, setConsultas] = useState([]);
+  const [consultasError, setConsultasError] = useState('');
+  const [areConsultasLoading, setAreConsultasLoading] = useState(true);
+  const [selectedPatientId, setSelectedPatientId] = useState('');
+  const [expandedCharts, setExpandedCharts] = useState({});
+  const toggleChart = (chartId) => {
+    setExpandedCharts((current) => ({ ...current, [chartId]: !current[chartId] }));
+  };
   useEffect(() => {
-    if (!user || !['usuario', 'medico'].includes(user.role)) return undefined;
+    if (!user || !['administrador', 'usuario', 'medico'].includes(user.role)) {
+      setConsultas([]);
+      setAreConsultasLoading(false);
+      return undefined;
+    }
     let isMounted = true;
-    const loadConsultas = () => getConsultas()
-      .then((items) => {
-        if (isMounted) setConsultas(items);
-      })
-      .catch(() => {});
+    setConsultas([]);
+    setConsultasError('');
+    setAreConsultasLoading(true);
+    const loadConsultas = () => {
+      getConsultas()
+        .then((items) => {
+          if (isMounted) {
+            setConsultas(items);
+            setConsultasError('');
+          }
+        })
+        .catch((error) => {
+          if (isMounted) setConsultasError(error.message || 'No se pudieron cargar las consultas.');
+        })
+        .finally(() => {
+          if (isMounted) setAreConsultasLoading(false);
+        });
+    };
     loadConsultas();
     const timer = window.setInterval(loadConsultas, 30000);
     return () => {
@@ -143,9 +201,6 @@ function Dashboard() {
   const [medicalDirectory, setMedicalDirectory] = useState(null);
   const [doctorPatients, setDoctorPatients] = useState([]);
   const [personalRecord, setPersonalRecord] = useState(null);
-  // Datos del paciente: su plan y los alimentos que su nutriólogo le asignó
-  const [plans, setPlans] = useState([]);
-  const [foods, setFoods] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -168,23 +223,21 @@ function Dashboard() {
           }
         });
     } else if (role === 'administrador') {
-      request = getUsers().then((loadedAccounts) => {
-        if (isMounted) setAccounts(loadedAccounts);
-      });
+      request = Promise.all([getUsers(), getAdminMedicalRecords()])
+        .then(([loadedAccounts, loadedDirectory]) => {
+          if (isMounted) {
+            setAccounts(loadedAccounts);
+            setMedicalDirectory(loadedDirectory);
+          }
+        });
     } else if (role === 'medico') {
       request = getDoctorPatients().then((patients) => {
         if (isMounted) setDoctorPatients(patients);
       });
     } else if (role === 'usuario' && user) {
-      request = Promise.all([
-        getMedicalRecord(),
-        getPlans().catch(() => []),
-        getFoods().catch(() => []),
-      ]).then(([{ record }, planList, foodList]) => {
+      request = getMedicalRecord().then(({ record }) => {
         if (!isMounted) return;
         setPersonalRecord(record);
-        setPlans(planList);
-        setFoods(foodList);
       });
     } else {
       setIsLoading(false);
@@ -306,8 +359,13 @@ function Dashboard() {
     const patients = accounts.filter((account) => account.role === 'usuario');
     const doctors = accounts.filter((account) => account.role === 'medico');
     const blockedPatients = patients.filter((account) => account.isActive === false);
-    const activeAccounts = accounts.filter((account) => account.isActive !== false).length;
-    const maxRoleCount = Math.max(1, ...accountCounts.map(({ total }) => total));
+    const activePatients = patients.length - blockedPatients.length;
+    const patientRecords = medicalDirectory?.patients || [];
+    const assignedPatientCount = patientRecords.filter(({ record }) => record?.assignedDoctor?.id).length;
+    const averagePatientsPerDoctor = doctors.length ? assignedPatientCount / doctors.length : null;
+    const consultationSummary = calculateConsultationSummary(consultas);
+    const consultationTotal = consultationSummary.statuses.reduce((sum, item) => sum + item.count, 0);
+    const monthlyConsultationCount = countConsultationsThisMonth(consultas);
 
     return (
       <div className="dashboard role-dashboard administrator-dashboard">
@@ -319,10 +377,71 @@ function Dashboard() {
         />
         {loadError && <p className="admin-dashboard-error" role="alert">{loadError}</p>}
         <section className="role-metrics-grid" aria-label="Resumen de cuentas">
-          <Metric detail={`${activeAccounts} activas`} icon={FiUsers} label="Cuentas administradas" value={isLoading ? '—' : accounts.length} />
-          <Metric detail="Personal de atención" icon={FiHeart} label="Nutriólogos" value={isLoading ? '—' : doctors.length} tone="is-green" />
-          <Metric detail="Cuentas de pacientes" icon={FiUser} label="Usuarios" value={isLoading ? '—' : patients.length} tone="is-violet" />
-          <Metric detail="Solo cuentas de usuario" icon={FiLock} label="Bloqueados" value={isLoading ? '—' : blockedPatients.length} tone="is-rose" />
+          <Metric detail={`${activePatients} activos · ${blockedPatients.length} inactivos`} icon={FiUsers} label="Pacientes registrados" value={isLoading ? '—' : patients.length} />
+          <Metric detail={averagePatientsPerDoctor === null ? 'Sin nutriólogos registrados' : `${formatNumber(averagePatientsPerDoctor)} pacientes asignados por nutriólogo`} icon={FiHeart} label="Nutriólogos" value={isLoading ? '—' : doctors.length} tone="is-green" />
+          <Metric detail="Consultas completadas en el mes actual" icon={FiActivity} label="Consultas del mes" value={areConsultasLoading || consultasError ? '—' : monthlyConsultationCount} tone="is-violet" />
+          <Metric detail="Cuentas de pacientes desactivadas" icon={FiLock} label="Cuentas inactivas" value={isLoading ? '—' : blockedPatients.length} tone="is-rose" />
+        </section>
+        <section className="dashboard-stat-charts-grid" aria-label="Estadísticas de consultas">
+          <article className="card dashboard-chart-card">
+            <div className="card-header">
+              <div className="title-group">
+                <ChartToggleButton
+                  chartId="admin-consultations-chart"
+                  label="Consultas realizadas por mes"
+                  expanded={Boolean(expandedCharts['admin-consultations-chart'])}
+                  onToggle={() => toggleChart('admin-consultations-chart')}
+                />
+                <h3>Consultas realizadas por mes</h3>
+              </div>
+              <span className="chart-range-pill">Últimos 12 meses</span>
+            </div>
+            <div id="admin-consultations-chart" className="dashboard-chart-content" hidden={!expandedCharts['admin-consultations-chart']}>
+              {areConsultasLoading ? (
+                <EmptyChart>Cargando consultas…</EmptyChart>
+              ) : consultasError ? (
+                <p className="dashboard-form-feedback is-error" role="alert">{consultasError}</p>
+              ) : consultationTotal === 0 ? (
+                <EmptyChart>Aún no hay consultas registradas para analizar.</EmptyChart>
+              ) : (
+                <>
+                  <LineChart
+                    ariaLabel="Consultas completadas por mes durante los últimos doce meses"
+                    labels={consultationSummary.months.map(({ label }) => label)}
+                    series={[{ label: 'Consultas realizadas', color: '#67e89d', values: consultationSummary.months.map(({ count }) => count) }]}
+                  />
+                  <dl className="dashboard-stat-summary">
+                    <div><dt>Promedio mensual</dt><dd>{formatNumber(consultationSummary.average)}</dd></div>
+                    <div><dt>Variación total</dt><dd>{consultationSummary.absoluteChange > 0 ? '+' : ''}{formatNumber(consultationSummary.absoluteChange)} ({consultationSummary.percentageChange === null ? '—' : `${formatNumber(consultationSummary.percentageChange)}%`})</dd></div>
+                    <div><dt>Mayor actividad</dt><dd>{consultationSummary.highestMonths.join(', ')}</dd></div>
+                    <div><dt>Menor actividad</dt><dd>{consultationSummary.lowestMonths.join(', ')}</dd></div>
+                  </dl>
+                </>
+              )}
+            </div>
+          </article>
+          <article className="card dashboard-chart-card">
+            <div className="card-header">
+              <div className="title-group">
+                <ChartToggleButton
+                  chartId="admin-consultation-status"
+                  label="Estado de las consultas"
+                  expanded={Boolean(expandedCharts['admin-consultation-status'])}
+                  onToggle={() => toggleChart('admin-consultation-status')}
+                />
+                <h3>Estado de las consultas</h3>
+              </div>
+            </div>
+            <div id="admin-consultation-status" className="dashboard-chart-content" hidden={!expandedCharts['admin-consultation-status']}>
+              {areConsultasLoading ? (
+                <EmptyChart>Cargando consultas…</EmptyChart>
+              ) : consultasError ? (
+                <p className="dashboard-form-feedback is-error" role="alert">{consultasError}</p>
+              ) : (
+                <PieChart ariaLabel="Distribución de consultas por estado" items={consultationSummary.statuses} />
+              )}
+            </div>
+          </article>
         </section>
         <section className="dashboard-insights-grid">
           <article className="dashboard-panel role-distribution">
@@ -330,14 +449,14 @@ function Dashboard() {
               <div><p className="dashboard-eyebrow">DIRECTORIO</p><h3>Distribución de cuentas</h3></div>
               <FiActivity aria-hidden="true" />
             </div>
-            {accountCounts.filter(({ key }) => key !== 'administrador').map((item) => (
-              <div className="role-bar-row" key={item.key}>
-                <div><span>{item.label}</span><strong>{item.total}</strong></div>
-                <div className="role-bar-track" aria-label={`${item.label}: ${item.total}`}>
-                  <span className={`role-bar-fill role-${item.key}`} style={{ width: `${(item.total / maxRoleCount) * 100}%` }} />
+            <dl className="dashboard-account-count-list">
+              {accountCounts.filter(({ key }) => key !== 'administrador').map((item) => (
+                <div key={item.key}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.total} cuentas · {item.active} activas</dd>
                 </div>
-              </div>
-            ))}
+              ))}
+            </dl>
             <p className="dashboard-panel-footnote">Puedes administrar cuentas de usuarios y nutriólogos desde el directorio.</p>
           </article>
           <article className="dashboard-panel dashboard-quick-actions">
@@ -380,56 +499,43 @@ function Dashboard() {
 
   if (role === 'medico' || role === 'usuario') {
     const isDoctor = role === 'medico';
-    const patientsWithReason = doctorPatients.filter((patient) => patient.reason);
-    const patientsWithoutReason = doctorPatients.length - patientsWithReason.length;
-    const recentPatients = doctorPatients.slice(0, 3);
-    const documentedPercentage = doctorPatients.length
-      ? Math.round((patientsWithReason.length / doctorPatients.length) * 100)
-      : 0;
-    const lastWeek = Date.now() - (7 * 24 * 60 * 60 * 1000);
-    const recentlyUpdated = doctorPatients.filter((patient) => {
-      const updatedAt = Date.parse(patient.updatedAt || '');
-      return Number.isFinite(updatedAt) && updatedAt >= lastWeek && updatedAt <= Date.now();
-    }).length;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const chartDayLabels = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - (6 - index));
-      return date.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '');
-    });
-    const dailyUpdates = Array(7).fill(0);
-    doctorPatients.forEach((patient) => {
-      const updatedAt = new Date(patient.updatedAt);
-      if (Number.isNaN(updatedAt.getTime())) return;
-      updatedAt.setHours(0, 0, 0, 0);
-      const daysAgo = Math.floor((today.getTime() - updatedAt.getTime()) / (24 * 60 * 60 * 1000));
-      if (daysAgo >= 0 && daysAgo < dailyUpdates.length) dailyUpdates[dailyUpdates.length - daysAgo - 1] += 1;
-    });
-    const maxDailyUpdates = Math.max(1, ...dailyUpdates);
-    const chartPoints = dailyUpdates.map((count, index) => ({
-      x: 20 + (index * 60),
-      y: 112 - ((count / maxDailyUpdates) * 78),
-    }));
-    const chartLine = chartPoints
-      .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`)
-      .join(' ');
-    const chartArea = `${chartLine} L 380 120 L 20 120 Z`;
-    const doctorKpis = [
-      { icon: FiUsers, value: doctorPatients.length, label: 'Pacientes activos', detail: 'Expedientes asignados', to: '/pacientes' },
-      { icon: FiFileText, value: patientsWithReason.length, label: 'Consultas registradas', detail: 'Con motivo de consulta', to: '/consultas' },
-      { icon: FiHeart, value: `${documentedPercentage}%`, label: 'Expedientes al día', detail: 'Motivo de consulta registrado', to: '/pacientes' },
-      { icon: FiClock, value: patientsWithoutReason, label: 'Por revisar', detail: 'Pendientes de seguimiento', to: '/consultas' },
-    ];
-    // El paciente no ve su expediente (lo gestiona su nutriólogo): su panel gira en torno a su plan y sus citas
     const isPatient = !isDoctor && Boolean(user);
-    const activePlan = plans.find((plan) => plan.status !== 'Finalizado') || plans[0] || null;
-    const nextConsulta = upcomingConsultas[0];
+    const recentPatients = doctorPatients.slice(0, 3);
+    const selectedPatient = doctorPatients.find((patient) => patient.id === selectedPatientId)
+      || doctorPatients[0]
+      || null;
+    const doctorWeightProgress = calculateWeightProgress(selectedPatient?.progress);
+    const bmiDistribution = calculateBmiDistribution(doctorPatients);
+    const patientAges = doctorPatients.map(getPatientAge).filter((age) => Number.isFinite(age) && age >= 0);
+    const currentPatientWeights = doctorPatients
+      .map((patient) => calculateWeightProgress(patient.progress).currentWeight)
+      .filter((weight) => weight !== null);
+    const averagePatientAge = patientAges.length
+      ? patientAges.reduce((sum, age) => sum + age, 0) / patientAges.length
+      : null;
+    const averagePatientWeight = currentPatientWeights.length
+      ? currentPatientWeights.reduce((sum, weight) => sum + weight, 0) / currentPatientWeights.length
+      : null;
+    const monthlyDoctorConsultations = countConsultationsThisMonth(consultas);
+    const patientWeightProgress = calculateWeightProgress(personalRecord?.progress);
+    const patientHistogram = calculateWeightHistogram(personalRecord?.progress?.weightHistory || []);
+    const radarSummary = calculateRadarSummary(personalRecord?.progress?.indicators);
+    const patientHeightCm = Number(personalRecord?.progress?.heightCm);
+    const patientBmi = patientWeightProgress.currentWeight && patientHeightCm > 0
+      ? patientWeightProgress.currentWeight / ((patientHeightCm / 100) ** 2)
+      : null;
+    const doctorKpis = [
+      { icon: FiUsers, value: doctorPatients.length, label: 'Pacientes asignados', detail: 'Expedientes a tu cargo', to: '/pacientes' },
+      { icon: FiHeart, value: doctorPatients.filter((patient) => patient.isActive !== false).length, label: 'Pacientes activos', detail: `${doctorPatients.length} asignados`, to: '/pacientes' },
+      { icon: FiActivity, value: averagePatientAge === null ? '—' : `${formatNumber(averagePatientAge)} años`, label: 'Edad promedio', detail: 'Pacientes asignados' },
+      { icon: FiActivity, value: averagePatientWeight === null ? '—' : `${formatNumber(averagePatientWeight)} kg`, label: 'Peso promedio', detail: 'Mediciones más recientes' },
+      { icon: FiFileText, value: areConsultasLoading || consultasError ? '—' : monthlyDoctorConsultations, label: 'Consultas del mes', detail: 'Consultas completadas', to: '/consultas' },
+    ];
     const patientKpis = [
-      { icon: FiCalendar, value: nextConsulta ? formatDate(nextConsulta.date) : 'Sin citas', label: 'Próxima consulta', detail: nextConsulta ? formatTime(nextConsulta.time) : 'Solicita una consulta' },
-      { icon: FiHeart, value: activePlan ? activePlan.goal : 'Sin plan', label: 'Plan nutricional', detail: activePlan ? activePlan.name : 'Tu nutriólogo aún no te asigna uno' },
-      { icon: FiActivity, value: `${activePlan ? activePlan.adherence : 0}%`, label: 'Adherencia al plan', detail: 'Qué tanto sigues tu plan' },
-      { icon: FiFileText, value: foods.length, label: 'Alimentos asignados', detail: 'Recomendados por tu nutriólogo' },
+      { icon: FiActivity, value: patientWeightProgress.firstWeight === null ? '—' : `${formatNumber(patientWeightProgress.firstWeight)} kg`, label: 'Peso inicial', detail: 'Primera medición registrada' },
+      { icon: FiHeart, value: patientWeightProgress.currentWeight === null ? '—' : `${formatNumber(patientWeightProgress.currentWeight)} kg`, label: 'Peso actual', detail: 'Medición más reciente' },
+      { icon: FiActivity, value: patientWeightProgress.targetWeight === null ? '—' : `${formatNumber(patientWeightProgress.targetWeight)} kg`, label: 'Peso objetivo', detail: 'Definido por tu nutriólogo' },
+      { icon: FiFileText, value: patientBmi === null ? '—' : formatNumber(patientBmi), label: 'IMC actual', detail: 'Peso actual / estatura²' },
     ];
     const kpis = isDoctor
       ? doctorKpis
@@ -445,9 +551,6 @@ function Dashboard() {
           to: '/perfil',
         },
       ];
-    const progressPercentage = isDoctor
-      ? documentedPercentage
-      : isPatient ? (activePlan ? activePlan.adherence : 0) : personalCompletion;
     const dashboardAction = isDoctor
       ? { label: 'Ver resumen semanal', to: '/pacientes' }
       : isPatient
@@ -492,102 +595,217 @@ function Dashboard() {
           ))}
         </section>
 
-        <section className="middle-row" aria-label="Analítica y consejos">
-          <article className="card analytics-card">
-            <div className="card-header">
-              <div className="title-group">
-                <FiBarChart2 className="accent-icon" aria-hidden="true" />
-                <h3>{isDoctor ? 'Resumen de pacientes' : isPatient ? 'Mi plan nutricional' : 'Tu plan nutricional'}</h3>
+        {user ? (
+          <>
+            {consultasError && <p className="admin-dashboard-error" role="alert">{consultasError}</p>}
+            <section className={`dashboard-stat-charts-grid${isPatient ? ' is-patient-charts' : ''}`} aria-label={isDoctor ? 'Análisis de pacientes' : 'Tu análisis nutricional'}>
+              {isDoctor ? (
+                <>
+                  <article className="card dashboard-chart-card">
+                    <div className="card-header dashboard-chart-heading">
+                      <div className="title-group">
+                        <ChartToggleButton
+                          chartId="doctor-weight-chart"
+                          label="Evolución del peso del paciente"
+                          expanded={Boolean(expandedCharts['doctor-weight-chart'])}
+                          onToggle={() => toggleChart('doctor-weight-chart')}
+                        />
+                        <h3>Evolución del peso del paciente</h3>
+                      </div>
+                      <label className="dashboard-chart-select">
+                        Paciente
+                        <select
+                          aria-label="Seleccionar paciente para ver evolución de peso"
+                          disabled={!doctorPatients.length}
+                          onChange={(event) => setSelectedPatientId(event.target.value)}
+                          value={selectedPatient?.id || ''}
+                        >
+                          {!doctorPatients.length && <option value="">Sin pacientes asignados</option>}
+                          {doctorPatients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    <div id="doctor-weight-chart" className="dashboard-chart-content" hidden={!expandedCharts['doctor-weight-chart']}>
+                      {doctorWeightProgress.measurements.length ? (
+                        <>
+                          <LineChart
+                            ariaLabel={`Evolución del peso y peso objetivo de ${selectedPatient.name}`}
+                            labels={doctorWeightProgress.measurements.map(({ date }) => date.slice(5))}
+                            series={[
+                              { label: 'Peso registrado (kg)', color: '#000000', markerColor: '#67e89d', values: doctorWeightProgress.measurements.map(({ weight }) => Number(weight)) },
+                              ...(doctorWeightProgress.targetWeight === null ? [] : [{
+                                label: 'Peso objetivo (kg)',
+                                color: '#000000',
+                                markerColor: '#f7c75d',
+                                dash: '7 5',
+                                values: doctorWeightProgress.measurements.map(() => doctorWeightProgress.targetWeight),
+                              }]),
+                            ]}
+                          />
+                          <div className="dashboard-chart-legend-inline">
+                            <span><i className="is-weight" />Peso registrado</span>
+                            {doctorWeightProgress.targetWeight !== null && <span><i className="is-target" />Peso objetivo</span>}
+                          </div>
+                          <dl className="dashboard-stat-summary">
+                            <div><dt>Peso promedio</dt><dd>{formatNumber(doctorWeightProgress.mean)} kg</dd></div>
+                            <div><dt>Variación total</dt><dd>{doctorWeightProgress.absoluteChange > 0 ? '+' : ''}{formatNumber(doctorWeightProgress.absoluteChange)} kg</dd></div>
+                            <div><dt>Variación porcentual</dt><dd>{doctorWeightProgress.percentageChange === null ? '—' : `${formatNumber(doctorWeightProgress.percentageChange)}%`}</dd></div>
+                            <div><dt>Avance al objetivo</dt><dd>{doctorWeightProgress.goalProgress === null ? '—' : `${formatNumber(doctorWeightProgress.goalProgress)}%`}</dd></div>
+                            <div><dt>Distancia al objetivo</dt><dd>{doctorWeightProgress.distanceToTarget === null ? '—' : `${formatNumber(doctorWeightProgress.distanceToTarget)} kg`}</dd></div>
+                          </dl>
+                          <details className="dashboard-frequency-details">
+                            <summary>Variación entre consultas</summary>
+                            <ul>{doctorWeightProgress.changes.map((change) => (
+                              <li key={`${change.date}-${change.absolute}`}>
+                                {change.date}: {change.absolute > 0 ? '+' : ''}{formatNumber(change.absolute)} kg
+                                {' · '}{change.percentage === null ? '—' : `${formatNumber(change.percentage)}%`}
+                              </li>
+                            ))}</ul>
+                          </details>
+                        </>
+                      ) : (
+                        <EmptyChart>{selectedPatient ? 'Registra mediciones para mostrar la evolución de peso.' : 'No hay pacientes asignados para mostrar.'}</EmptyChart>
+                      )}
+                    </div>
+                  </article>
+                  <article className="card dashboard-chart-card">
+                    <div className="card-header">
+                      <div className="title-group">
+                        <ChartToggleButton
+                          chartId="doctor-bmi-chart"
+                          label="Clasificación de IMC"
+                          expanded={Boolean(expandedCharts['doctor-bmi-chart'])}
+                          onToggle={() => toggleChart('doctor-bmi-chart')}
+                        />
+                        <h3>Clasificación de IMC</h3>
+                      </div>
+                    </div>
+                    <div id="doctor-bmi-chart" className="dashboard-chart-content" hidden={!expandedCharts['doctor-bmi-chart']}>
+                      <p className="dashboard-chart-description">Pacientes adultos con estatura y medición más reciente registradas.</p>
+                      <PieChart ariaLabel="Distribución de pacientes adultos por clasificación de IMC" items={bmiDistribution.categories} />
+                    </div>
+                  </article>
+                </>
+              ) : (
+                <>
+                  <article className="card dashboard-chart-card">
+                    <div className="card-header">
+                      <div className="title-group">
+                        <ChartToggleButton
+                          chartId="patient-weight-histogram"
+                          label="Histograma de mi peso"
+                          expanded={Boolean(expandedCharts['patient-weight-histogram'])}
+                          onToggle={() => toggleChart('patient-weight-histogram')}
+                        />
+                        <h3>Histograma de mi peso</h3>
+                      </div>
+                      <span className="chart-range-pill">Mi plan nutricional</span>
+                    </div>
+                    <div id="patient-weight-histogram" className="dashboard-chart-content" hidden={!expandedCharts['patient-weight-histogram']}>
+                      <VerticalHistogram histogram={patientHistogram} />
+                      <dl className="dashboard-stat-summary">
+                        <div><dt>Variación total</dt><dd>{patientWeightProgress.absoluteChange === null ? '—' : `${patientWeightProgress.absoluteChange > 0 ? '+' : ''}${formatNumber(patientWeightProgress.absoluteChange)} kg`}</dd></div>
+                        <div><dt>Variación porcentual</dt><dd>{patientWeightProgress.percentageChange === null ? '—' : `${formatNumber(patientWeightProgress.percentageChange)}%`}</dd></div>
+                        <div><dt>Avance al objetivo</dt><dd>{patientWeightProgress.goalProgress === null ? '—' : `${formatNumber(patientWeightProgress.goalProgress)}%`}</dd></div>
+                        <div><dt>Distancia al objetivo</dt><dd>{patientWeightProgress.distanceToTarget === null ? '—' : `${formatNumber(patientWeightProgress.distanceToTarget)} kg`}</dd></div>
+                      </dl>
+                      <details className="dashboard-frequency-details">
+                        <summary>Variación entre consultas</summary>
+                        <ul>{patientWeightProgress.changes.map((change) => (
+                          <li key={`${change.date}-${change.absolute}`}>
+                            {change.date}: {change.absolute > 0 ? '+' : ''}{formatNumber(change.absolute)} kg
+                            {' · '}{change.percentage === null ? '—' : `${formatNumber(change.percentage)}%`}
+                          </li>
+                        ))}</ul>
+                      </details>
+                    </div>
+                  </article>
+                  <article className="card dashboard-chart-card">
+                    <div className="card-header">
+                      <div className="title-group">
+                        <ChartToggleButton
+                          chartId="patient-nutrition-radar"
+                          label="Indicadores nutricionales"
+                          expanded={Boolean(expandedCharts['patient-nutrition-radar'])}
+                          onToggle={() => toggleChart('patient-nutrition-radar')}
+                        />
+                        <h3>Indicadores nutricionales</h3>
+                      </div>
+                    </div>
+                    <div id="patient-nutrition-radar" className="dashboard-chart-content" hidden={!expandedCharts['patient-nutrition-radar']}>
+                      <p className="dashboard-chart-description">Cumplimiento normalizado respecto a los objetivos definidos por tu nutriólogo.</p>
+                      <RadarChart summary={radarSummary} />
+                      <dl className="dashboard-stat-summary">
+                        <div><dt>Cumplimiento promedio</dt><dd>{radarSummary.average === null ? '—' : `${formatNumber(radarSummary.average)}%`}</dd></div>
+                        <div><dt>Desviación estándar</dt><dd>{radarSummary.standardDeviation === null ? '—' : `${formatNumber(radarSummary.standardDeviation)}%`}</dd></div>
+                        <div><dt>Mayor cumplimiento</dt><dd>{radarSummary.maximum ? `${radarSummary.maximum.label} (${formatNumber(radarSummary.maximum.completion)}%)` : '—'}</dd></div>
+                        <div><dt>Menor cumplimiento</dt><dd>{radarSummary.minimum ? `${radarSummary.minimum.label} (${formatNumber(radarSummary.minimum.completion)}%)` : '—'}</dd></div>
+                      </dl>
+                      <ul className="dashboard-radar-values" aria-label="Cumplimiento por indicador">
+                        {radarSummary.values.map((item) => (
+                          <li key={item.key} title={`${item.label}: ${item.completion === null ? 'sin datos' : `${formatNumber(item.completion)}% de cumplimiento; brecha ${formatNumber(item.gap)}%`}`}>
+                            <span>{item.label}</span>
+                            <strong>{item.completion === null ? '—' : `${formatNumber(item.completion)}%`}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                </>
+              )}
+            </section>
+            {isDoctor && selectedPatient && (
+              <article className="card dashboard-chart-card dashboard-progress-entry">
+                <div className="card-header">
+                  <div className="title-group"><FiFileText className="accent-icon" aria-hidden="true" /><h3>Registrar seguimiento nutricional</h3></div>
+                </div>
+                <p className="dashboard-chart-description">Guarda el peso, la estatura y los seis indicadores actuales junto a sus objetivos. La fecha registrada no puede ser futura.</p>
+                <ProgressEntryForm
+                  key={selectedPatient.id}
+                  onSaved={(updatedPatient) => {
+                    setDoctorPatients((currentPatients) => currentPatients.map((patient) => (
+                      patient.id === updatedPatient.id ? updatedPatient : patient
+                    )));
+                  }}
+                  patient={selectedPatient}
+                />
+              </article>
+            )}
+            <section className="dashboard-tips-grid" aria-label="Consejos de nutrición">
+              <article className="card tips-card">
+                <div className="card-header">
+                  <div className="title-group"><FiHeart className="accent-icon" aria-hidden="true" /><h3>Consejos de nutrición</h3></div>
+                  {canGo('/alimentos') && <Link to="/alimentos" className="filter-pill link-pill">Catálogo <FiArrowUpRight aria-hidden="true" /></Link>}
+                </div>
+                <div className="tips-body">
+                  <div className="bowl-img" aria-hidden="true"><img src={bowlImage} alt="" width="260" height="233" loading="lazy" decoding="async" /></div>
+                  <div className="tips-text"><p>Incluye más alimentos ricos en fibra, como frutas, verduras y semillas.</p><div className="tips-actions"><span className="tag-pill">🌿 Salud digestiva</span></div></div>
+                </div>
+              </article>
+            </section>
+          </>
+        ) : (
+          <section className="middle-row" aria-label="Analítica y consejos">
+            <article className="card analytics-card">
+              <div className="card-header">
+                <div className="title-group"><FiBarChart2 className="accent-icon" aria-hidden="true" /><h3>Tu plan nutricional</h3></div>
               </div>
-              {!isPatient && user && <span className="chart-range-pill">Esta semana</span>}
-            </div>
-            {!user ? (
               <div className="guest-plan-prompt">
                 <p>Inicia sesión para tener un plan nutricional: tu nutriólogo te asignará un plan de alimentación, tus alimentos y tus consultas.</p>
                 <button className="btn-primary small" type="button" onClick={onRequireLogin}>Iniciar sesión →</button>
               </div>
-            ) : (
-            <div className="analytics-body">
-              {isPatient ? (
-                <div className="line-chart-container patient-plan-chart">
-                  {activePlan
-                    ? <MacroChart plan={activePlan} />
-                    : <p className="bottom-empty">Tu nutriólogo aún no te asigna un plan nutricional. Cuando lo haga, aquí verás tus carbohidratos, proteínas y grasas.</p>}
-                </div>
-              ) : (
-              <div className="line-chart-container">
-                <svg
-                  viewBox="0 0 400 130"
-                  className="area-chart"
-                  role="img"
-                  aria-label={isDoctor
-                    ? `${recentlyUpdated} expedientes actualizados en los últimos siete días`
-                    : `Progreso del expediente personal: ${personalCompletion}%`}
-                >
-                  <defs>
-                    <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6ef2a3" stopOpacity="0.45" />
-                      <stop offset="100%" stopColor="#6ef2a3" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  {[35, 62, 89, 116].map((y) => (
-                    <line key={y} x1="20" y1={y} x2="380" y2={y} className="chart-grid-line" />
-                  ))}
-                  <path d={chartArea} fill="url(#greenGrad)" />
-                  <path d={chartLine} className="chart-line" />
-                  {chartPoints.map(({ x, y }) => (
-                    <circle key={x} cx={x} cy={y} r="4" className="chart-point" />
-                  ))}
-                </svg>
-                <div className="x-axis">
-                  {chartDayLabels.map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}
-                </div>
+            </article>
+            <article className="card tips-card">
+              <div className="card-header">
+                <div className="title-group"><FiHeart className="accent-icon" aria-hidden="true" /><h3>Consejos de nutrición</h3></div>
               </div>
-              )}
-              <div className="donut-container">
-                <div
-                  className="donut-ring"
-                  style={{ '--progress': `${progressPercentage}%` }}
-                  role="img"
-                  aria-label={isDoctor
-                    ? `${documentedPercentage}% de pacientes con motivo registrado`
-                    : isPatient
-                      ? `${progressPercentage}% de adherencia a tu plan nutricional`
-                      : `${personalCompletion}% del expediente personal completado`}
-                >
-                  <div className="donut-inner">
-                    <strong>{isLoading && isDoctor ? '—' : `${progressPercentage}%`}</strong>
-                    <span>{isPatient ? 'Adherencia al plan' : 'Cumplimiento General'}</span>
-                  </div>
-                </div>
+              <div className="tips-body">
+                <div className="bowl-img" aria-hidden="true"><img src={bowlImage} alt="" width="260" height="233" loading="lazy" decoding="async" /></div>
+                <div className="tips-text"><p>Incluye más alimentos ricos en fibra, como frutas, verduras y semillas.</p><div className="tips-actions"><span className="tag-pill">🌿 Salud digestiva</span></div></div>
               </div>
-            </div>
-            )}
-          </article>
-
-          <article className="card tips-card">
-            <div className="card-header">
-              <div className="title-group">
-                <FiHeart className="accent-icon" aria-hidden="true" />
-                <h3>Consejos de nutrición</h3>
-              </div>
-              {canGo('/alimentos') && (
-                <Link to="/alimentos" className="filter-pill link-pill">
-                  Catálogo <FiArrowUpRight aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-            <div className="tips-body">
-              <div className="bowl-img" aria-hidden="true"><img src={bowlImage} alt="" width="260" height="233" loading="lazy" decoding="async" /></div>
-              <div className="tips-text">
-                <p>Incluye más alimentos ricos en fibra, como frutas, verduras y semillas.</p>
-                <div className="tips-actions">
-                  <span className="tag-pill">🌿 Salud digestiva</span>
-                </div>
-              </div>
-            </div>
-          </article>
-        </section>
+            </article>
+          </section>
+        )}
 
         <section className="bottom-row" aria-label="Seguimientos y acciones">
           <article className="card appointment-card">
@@ -664,16 +882,14 @@ function Dashboard() {
               <div className="card-header">
                 <div className="title-group">
                   <FiActivity className="accent-icon" aria-hidden="true" />
-                  <h3>IMC del paciente</h3>
+                  <h3>Datos antropométricos disponibles</h3>
                 </div>
               </div>
               <div className="bmi-body">
-                <strong className="bmi-value">—</strong>
-                <div className="bmi-bar bmi-bar-empty" aria-hidden="true">
-                  <div className="bmi-thumb" />
-                </div>
+                <strong className="bmi-value">{bmiDistribution.patients.length}</strong>
+                <span className="dashboard-bmi-count-label">pacientes adultos con medición</span>
               </div>
-              <p className="review-caption">Consulta y registra mediciones de peso y talla en Pacientes.</p>
+              <p className="review-caption">La gráfica de IMC usa el peso más reciente y la estatura registrada.</p>
             </article>
           ) : (
             <article className="card assigned-doctor-card">

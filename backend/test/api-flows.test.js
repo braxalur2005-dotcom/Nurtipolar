@@ -116,6 +116,37 @@ describe("flujos entre roles", { skip: !TEST_MONGO_URI && "define TEST_MONGO_URI
     ids.consulta = doctorAgenda.body.consultas[0].id;
   });
 
+  test("el nutriólogo registra seguimiento y solo el paciente dueño puede consultarlo", async () => {
+    const patients = await api("doctor", "GET", "/api/doctor/patients");
+    const patient = patients.body.patients.find(({ userId }) => userId === ids.patient);
+    const indicators = {
+      hydration: { value: 1.5, target: 2 },
+      protein: { value: 80, target: 100 },
+      fiber: { value: 20, target: 25 },
+      activity: { value: 120, target: 150 },
+      sleep: { value: 7, target: 8 },
+      adherence: { value: 85, target: 100 },
+    };
+    const progress = {
+      date: new Date().toISOString().slice(0, 10),
+      weight: 82,
+      targetWeight: 75,
+      heightCm: 170,
+      indicators,
+    };
+    const saved = await api("doctor", "PATCH", `/api/doctor/patients/${patient.id}/progress`, { progress });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.record.progress.weightHistory.length, 1);
+    assert.equal(saved.body.record.progress.targetWeight, 75);
+    assert.deepEqual(saved.body.record.progress.indicators.hydration, indicators.hydration);
+    assert.equal((await api("patient", "GET", "/api/medical-record")).body.record.progress.heightCm, 170);
+    assert.equal((await api("patient2", "GET", "/api/medical-record")).body.record.progress.weightHistory.length, 0);
+    assert.equal((await api("doctor2", "PATCH", `/api/doctor/patients/${patient.id}/progress`, { progress })).status, 404);
+    assert.equal((await api("doctor", "PATCH", `/api/doctor/patients/${patient.id}/progress`, {
+      progress: { ...progress, indicators: { ...indicators, sleep: { value: 7, target: 0 } } },
+    })).status, 400);
+  });
+
   test("solicitud, confirmación y reprogramación notifican a la otra parte", async () => {
     const second = await api("patient", "POST", "/api/consultas", { date: future(6), time: "16:30", type: "Ajuste de plan" });
     assert.equal(second.status, 201);

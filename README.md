@@ -46,6 +46,8 @@ npm run desktop:package
 
 El instalador de Windows se genera en `dist/`. La aplicación de escritorio incluye la interfaz; se conecta al backend online compartido.
 
+El icono de la aplicación usa el logotipo NutriPolar sobre verde; vuelve a generar el instalador después de cambiarlo.
+
 ## Desplegar el backend compartido
 
 1. Asegúrate de tener MongoDB Atlas configurado y accesible desde Render.
@@ -82,4 +84,4 @@ npm run ios:open
 
 La compilación y publicación de iOS requieren macOS y Xcode; no se pueden finalizar desde Windows. En Xcode configura el equipo de firma, prueba en un dispositivo y genera el archivo para App Store Connect. `npm run ios:open` y `npm run ios:build` deben ejecutarse desde macOS.
 
-Cada vez que cambie el frontend o la URL del backend, ejecuta de nuevo `mobile:sync` antes de abrir o compilar el proyecto nativo.
+Cada vez que cambie el frontend, el icono o la URL del backend, ejecuta de nuevo `mobile:sync` antes de abrir o compilar el proyecto nativo.
