@@ -2,7 +2,6 @@ services:
   - type: web
     name: nutripolar-api
     runtime: node
-    plan: free
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
