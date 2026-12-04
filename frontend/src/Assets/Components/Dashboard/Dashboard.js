@@ -29,7 +29,6 @@ import {
 } from './DashboardCharts.js';
 import ProgressEntryForm from './ProgressEntryForm.js';
 import {
-  BMI_EXAMPLE_DISTRIBUTION,
   calculateBmiDistribution,
   calculateConsultationSummary,
   calculateRadarSummary,
@@ -689,22 +688,20 @@ function Dashboard() {
                     <div id="doctor-bmi-chart" className="dashboard-chart-content" hidden={!expandedCharts['doctor-bmi-chart']}>
                       {isLoading ? (
                         <EmptyChart>Cargando mediciones de pacientes…</EmptyChart>
-                      ) : (
+                      ) : bmiDistribution.patients.length ? (
                         <>
                           <p className="dashboard-chart-description">
-                            {bmiDistribution.patients.length
-                              ? 'Pacientes adultos con estatura y medición más reciente registradas.'
-                              : 'Sin mediciones válidas todavía. Se muestra un ejemplo ficticio de 12 personas adultas.'}
+                            Pacientes adultos con estatura y medición más reciente registradas.
                           </p>
                           <PieChart
-                            ariaLabel={bmiDistribution.patients.length
-                              ? 'Distribución de pacientes adultos por clasificación de IMC'
-                              : 'Ejemplo ficticio de distribución de 12 personas por clasificación de IMC'}
-                            items={bmiDistribution.patients.length
-                              ? bmiDistribution.categories
-                              : BMI_EXAMPLE_DISTRIBUTION}
+                            ariaLabel="Distribución de pacientes adultos por clasificación de IMC"
+                            items={bmiDistribution.categories}
                           />
                         </>
+                      ) : (
+                        <EmptyChart>
+                          Sin mediciones válidas todavía. Se necesitan pacientes adultos con peso y estatura registrados para calcular el IMC.
+                        </EmptyChart>
                       )}
                     </div>
                   </article>

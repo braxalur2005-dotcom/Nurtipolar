@@ -191,17 +191,17 @@ test('doctor dashboard highlights patient activity and registration', async () =
   expect(screen.queryByRole('link', { name: /reportes/i })).not.toBeInTheDocument();
 });
 
-test('doctor dashboard shows a clearly labeled BMI chart example when no eligible measurements exist', async () => {
+test('doctor dashboard does not invent BMI data when no eligible measurements exist', async () => {
   getDoctorPatients.mockResolvedValue([]);
   useOutletContext.mockReturnValue({
     user: { id: 'doctor-1', name: 'Dr. Salud', role: 'medico' },
   });
   render(<Dashboard />);
 
-  expect(await screen.findByRole('img', {
-    name: 'Ejemplo ficticio de distribución de 12 personas por clasificación de IMC',
-  })).toBeInTheDocument();
-  expect(screen.getByText(/Sin mediciones válidas todavía/)).toBeInTheDocument();
+  expect(await screen.findByText(/Sin mediciones válidas todavía/)).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /Ejemplo ficticio|12 personas/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: 'Distribución de pacientes adultos por clasificación de IMC' }))
+    .not.toBeInTheDocument();
 });
 
 test('doctor can save a measurement with its objectives from the dashboard', async () => {

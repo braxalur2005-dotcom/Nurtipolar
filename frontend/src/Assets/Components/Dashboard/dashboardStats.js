@@ -7,13 +7,6 @@ export const NUTRITION_INDICATORS = [
   { key: 'adherence', label: 'Adherencia al plan', unit: '%', max: 100 },
 ];
 
-export const BMI_EXAMPLE_DISTRIBUTION = [
-  { key: 'underweight', label: 'Bajo peso', count: 2 },
-  { key: 'normal', label: 'Peso normal', count: 5 },
-  { key: 'overweight', label: 'Sobrepeso', count: 3 },
-  { key: 'obesity', label: 'Obesidad', count: 2 },
-];
-
 const isValidNumber = (value) => Number.isFinite(Number(value));
 
 export function calculateConsultationSummary(consultations, referenceDate = new Date()) {
