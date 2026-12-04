@@ -24,15 +24,15 @@ import {
   LineChart,
   PieChart,
   RadarChart,
-  VerticalHistogram,
+  WeightGoalProgressChart,
   formatNumber,
 } from './DashboardCharts.js';
 import ProgressEntryForm from './ProgressEntryForm.js';
 import {
+  BMI_EXAMPLE_DISTRIBUTION,
   calculateBmiDistribution,
   calculateConsultationSummary,
   calculateRadarSummary,
-  calculateWeightHistogram,
   calculateWeightProgress,
   countConsultationsThisMonth,
   getPatientAge,
@@ -155,7 +155,7 @@ function Dashboard() {
   const [consultasError, setConsultasError] = useState('');
   const [areConsultasLoading, setAreConsultasLoading] = useState(true);
   const [selectedPatientId, setSelectedPatientId] = useState('');
-  const [expandedCharts, setExpandedCharts] = useState({});
+  const [expandedCharts, setExpandedCharts] = useState({ 'doctor-bmi-chart': true });
   const toggleChart = (chartId) => {
     setExpandedCharts((current) => ({ ...current, [chartId]: !current[chartId] }));
   };
@@ -518,7 +518,6 @@ function Dashboard() {
       : null;
     const monthlyDoctorConsultations = countConsultationsThisMonth(consultas);
     const patientWeightProgress = calculateWeightProgress(personalRecord?.progress);
-    const patientHistogram = calculateWeightHistogram(personalRecord?.progress?.weightHistory || []);
     const radarSummary = calculateRadarSummary(personalRecord?.progress?.indicators);
     const patientHeightCm = Number(personalRecord?.progress?.heightCm);
     const patientBmi = patientWeightProgress.currentWeight && patientHeightCm > 0
@@ -631,13 +630,20 @@ function Dashboard() {
                           <LineChart
                             ariaLabel={`Evolución del peso y peso objetivo de ${selectedPatient.name}`}
                             labels={doctorWeightProgress.measurements.map(({ date }) => date.slice(5))}
+                            fitToData
+                            yAxisLabel="Peso (kg)"
                             series={[
-                              { label: 'Peso registrado (kg)', color: '#000000', markerColor: '#67e89d', values: doctorWeightProgress.measurements.map(({ weight }) => Number(weight)) },
+                              {
+                                label: 'Peso registrado (kg)',
+                                color: '#7d8b48',
+                                markerColor: '#7d8b48',
+                                areaColor: 'rgba(125, 139, 72, 0.18)',
+                                values: doctorWeightProgress.measurements.map(({ weight }) => Number(weight)),
+                              },
                               ...(doctorWeightProgress.targetWeight === null ? [] : [{
                                 label: 'Peso objetivo (kg)',
-                                color: '#000000',
-                                markerColor: '#f7c75d',
-                                dash: '7 5',
+                                color: '#e1b543',
+                                markerColor: '#e1b543',
                                 values: doctorWeightProgress.measurements.map(() => doctorWeightProgress.targetWeight),
                               }]),
                             ]}
@@ -681,8 +687,25 @@ function Dashboard() {
                       </div>
                     </div>
                     <div id="doctor-bmi-chart" className="dashboard-chart-content" hidden={!expandedCharts['doctor-bmi-chart']}>
-                      <p className="dashboard-chart-description">Pacientes adultos con estatura y medición más reciente registradas.</p>
-                      <PieChart ariaLabel="Distribución de pacientes adultos por clasificación de IMC" items={bmiDistribution.categories} />
+                      {isLoading ? (
+                        <EmptyChart>Cargando mediciones de pacientes…</EmptyChart>
+                      ) : (
+                        <>
+                          <p className="dashboard-chart-description">
+                            {bmiDistribution.patients.length
+                              ? 'Pacientes adultos con estatura y medición más reciente registradas.'
+                              : 'Sin mediciones válidas todavía. Se muestra un ejemplo ficticio de 12 personas adultas.'}
+                          </p>
+                          <PieChart
+                            ariaLabel={bmiDistribution.patients.length
+                              ? 'Distribución de pacientes adultos por clasificación de IMC'
+                              : 'Ejemplo ficticio de distribución de 12 personas por clasificación de IMC'}
+                            items={bmiDistribution.patients.length
+                              ? bmiDistribution.categories
+                              : BMI_EXAMPLE_DISTRIBUTION}
+                          />
+                        </>
+                      )}
                     </div>
                   </article>
                 </>
@@ -692,17 +715,17 @@ function Dashboard() {
                     <div className="card-header">
                       <div className="title-group">
                         <ChartToggleButton
-                          chartId="patient-weight-histogram"
-                          label="Histograma de mi peso"
-                          expanded={Boolean(expandedCharts['patient-weight-histogram'])}
-                          onToggle={() => toggleChart('patient-weight-histogram')}
+                          chartId="patient-weight-progress"
+                          label="Avance hacia mi objetivo"
+                          expanded={Boolean(expandedCharts['patient-weight-progress'])}
+                          onToggle={() => toggleChart('patient-weight-progress')}
                         />
-                        <h3>Histograma de mi peso</h3>
+                        <h3>Avance hacia mi objetivo</h3>
                       </div>
                       <span className="chart-range-pill">Mi plan nutricional</span>
                     </div>
-                    <div id="patient-weight-histogram" className="dashboard-chart-content" hidden={!expandedCharts['patient-weight-histogram']}>
-                      <VerticalHistogram histogram={patientHistogram} />
+                    <div id="patient-weight-progress" className="dashboard-chart-content" hidden={!expandedCharts['patient-weight-progress']}>
+                      <WeightGoalProgressChart history={patientWeightProgress.goalProgressHistory} />
                       <dl className="dashboard-stat-summary">
                         <div><dt>Variación total</dt><dd>{patientWeightProgress.absoluteChange === null ? '—' : `${patientWeightProgress.absoluteChange > 0 ? '+' : ''}${formatNumber(patientWeightProgress.absoluteChange)} kg`}</dd></div>
                         <div><dt>Variación porcentual</dt><dd>{patientWeightProgress.percentageChange === null ? '—' : `${formatNumber(patientWeightProgress.percentageChange)}%`}</dd></div>
@@ -785,6 +808,7 @@ function Dashboard() {
             </section>
           </>
         ) : (
+          <>
           <section className="middle-row" aria-label="Analítica y consejos">
             <article className="card analytics-card">
               <div className="card-header">
@@ -805,6 +829,7 @@ function Dashboard() {
               </div>
             </article>
           </section>
+          </>
         )}
 
         <section className="bottom-row" aria-label="Seguimientos y acciones">

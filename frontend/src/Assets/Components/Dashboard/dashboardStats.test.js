@@ -2,7 +2,6 @@ import {
   calculateBmiDistribution,
   calculateConsultationSummary,
   calculateRadarSummary,
-  calculateWeightHistogram,
   calculateWeightProgress,
   countConsultationsThisMonth,
 } from './dashboardStats.js';
@@ -57,31 +56,6 @@ test('clasifica IMC con la medición más reciente y excluye pacientes menores d
   expect(summary.categories.map(({ count }) => count)).toEqual([0, 1, 0, 0]);
 });
 
-test('calcula intervalos Sturges, frecuencias y estadística poblacional del histograma', () => {
-  const histogram = calculateWeightHistogram([
-    { weight: 50 }, { weight: 60 }, { weight: 70 }, { weight: 80 },
-  ]);
-
-  expect(histogram.observations).toBe(4);
-  expect(histogram.intervalCount).toBe(4);
-  expect(histogram.intervals.reduce((sum, item) => sum + item.frequency, 0)).toBe(4);
-  expect(histogram.intervals[histogram.intervals.length - 1].cumulativeFrequency).toBe(4);
-  expect(histogram.mean).toBe(65);
-  expect(histogram.median).toBe(65);
-  expect(histogram.variance).toBe(125);
-  expect(histogram.standardDeviation).toBeCloseTo(Math.sqrt(125));
-});
-
-test('agrupa pesos idénticos en un solo intervalo de amplitud cero', () => {
-  const histogram = calculateWeightHistogram([
-    { weight: 80 }, { weight: 80 }, { weight: 80 },
-  ]);
-
-  expect(histogram.intervalCount).toBe(1);
-  expect(histogram.intervalWidth).toBe(0);
-  expect(histogram.intervals[0].frequency).toBe(3);
-});
-
 test('calcula cambios entre mediciones y avance con respecto al peso objetivo', () => {
   const summary = calculateWeightProgress({
     targetWeight: 60,
@@ -100,10 +74,25 @@ test('calcula cambios entre mediciones y avance con respecto al peso objetivo', 
     percentageChange: -12.5,
     goalProgress: 50,
     distanceToTarget: 10,
+    goalProgressHistory: [
+      { date: '2026-01-01', weight: 80, percentage: 0 },
+      { date: '2026-02-01', weight: 75, percentage: 25 },
+      { date: '2026-03-01', weight: 70, percentage: 50 },
+    ],
   });
   expect(summary.changes[0]).toEqual({ date: '2026-02-01', absolute: -5, percentage: -6.25 });
   expect(summary.changes[1].absolute).toBe(-5);
   expect(summary.changes[1].percentage).toBeCloseTo(-6.6667, 3);
+});
+
+test('no calcula avance si el objetivo es igual al peso inicial', () => {
+  const summary = calculateWeightProgress({
+    targetWeight: 80,
+    weightHistory: [{ date: '2026-01-01', weight: 80 }],
+  });
+
+  expect(summary.goalProgress).toBeNull();
+  expect(summary.goalProgressHistory).toEqual([]);
 });
 
 test('normaliza indicadores contra objetivos y resume brechas, promedio y dispersión', () => {

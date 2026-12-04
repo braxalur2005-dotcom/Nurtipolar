@@ -7,7 +7,7 @@ function EmptyChart({ children }) {
   return <p className="dashboard-chart-empty">{children}</p>;
 }
 
-function LineChart({ labels, series, ariaLabel }) {
+function LineChart({ labels, series, ariaLabel, fitToData = false, yAxisLabel }) {
   const values = series.flatMap(({ values: items }) => items).filter(Number.isFinite);
   if (!labels.length || !values.length) return <EmptyChart>No hay datos disponibles para mostrar.</EmptyChart>;
 
@@ -19,30 +19,75 @@ function LineChart({ labels, series, ariaLabel }) {
   const bottom = 38;
   const chartWidth = width - left - right;
   const chartHeight = height - top - bottom;
-  const maximum = Math.max(1, ...values);
-  const tickStep = maximum / 4;
+  let scaleMinimum = 0;
+  let scaleMaximum = Math.max(1, ...values);
+  let tickValues;
+  if (fitToData) {
+    let dataMinimum = Math.min(...values);
+    let dataMaximum = Math.max(...values);
+    if (dataMinimum === dataMaximum) {
+      dataMinimum -= 1;
+      dataMaximum += 1;
+    }
+    const rawStep = (dataMaximum - dataMinimum) / 5;
+    const stepMagnitude = 10 ** Math.floor(Math.log10(rawStep));
+    const normalizedStep = rawStep / stepMagnitude;
+    const tickStep = (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10)
+      * stepMagnitude;
+    scaleMinimum = Math.floor(dataMinimum / tickStep) * tickStep;
+    scaleMaximum = Math.ceil(dataMaximum / tickStep) * tickStep;
+    tickValues = Array.from(
+      { length: Math.floor((scaleMaximum - scaleMinimum) / tickStep) + 1 },
+      (_, index) => scaleMinimum + (index * tickStep),
+    );
+  } else {
+    const tickStep = scaleMaximum / 4;
+    tickValues = Array.from({ length: 5 }, (_, index) => index * tickStep);
+  }
   const x = (index) => left + ((labels.length < 2 ? 0.5 : index / (labels.length - 1)) * chartWidth);
-  const y = (value) => top + chartHeight - ((value / maximum) * chartHeight);
+  const y = (value) => top + chartHeight - (
+    ((value - scaleMinimum) / (scaleMaximum - scaleMinimum)) * chartHeight
+  );
 
   return (
     <svg className="dashboard-chart-svg dashboard-line-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel}>
-      {[0, 1, 2, 3, 4].map((tick) => {
-        const tickValue = tickStep * tick;
+      {tickValues.map((tickValue) => {
         const tickY = y(tickValue);
         return (
-          <g key={tick}>
+          <g key={tickValue}>
             <line x1={left} y1={tickY} x2={width - right} y2={tickY} className="dashboard-chart-gridline" />
             <text x={left - 8} y={tickY + 4} textAnchor="end" className="dashboard-chart-axis-label">{formatNumber(tickValue)}</text>
           </g>
         );
       })}
+      {yAxisLabel && (
+        <text
+          x="12"
+          y={top + (chartHeight / 2)}
+          textAnchor="middle"
+          className="dashboard-chart-axis-label"
+          transform={`rotate(-90 12 ${top + (chartHeight / 2)})`}
+        >
+          {yAxisLabel}
+        </text>
+      )}
       {series.map((item) => {
         const points = item.values.map((value, index) => ({ x: x(index), y: y(value), value }));
         const path = points.map(({ x: pointX, y: pointY }, index) => (
           `${index === 0 ? 'M' : 'L'} ${pointX} ${pointY}`
         )).join(' ');
+        const areaPath = item.areaColor && points.length
+          ? `${path} L ${points[points.length - 1].x} ${y(scaleMinimum)} L ${points[0].x} ${y(scaleMinimum)} Z`
+          : null;
         return (
           <g key={item.label}>
+            {areaPath && (
+              <path
+                d={areaPath}
+                className="dashboard-chart-area"
+                style={{ '--area-color': item.areaColor }}
+              />
+            )}
             <path
               d={path}
               className="dashboard-chart-line"
@@ -125,83 +170,122 @@ function PieChart({ items, ariaLabel }) {
   );
 }
 
-function VerticalHistogram({ histogram }) {
-  if (!histogram.observations) return <EmptyChart>No hay mediciones de peso registradas todavía.</EmptyChart>;
-  const maximumFrequency = Math.max(1, ...histogram.intervals.map(({ frequency }) => frequency));
-  const roughStep = maximumFrequency / 5;
-  const stepMagnitude = 10 ** Math.floor(Math.log10(roughStep));
-  const normalizedStep = roughStep / stepMagnitude;
-  const tickStep = Math.max(
-    1,
-    (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10) * stepMagnitude,
-  );
-  const scaleMaximum = Math.ceil(maximumFrequency / tickStep) * tickStep;
+function WeightGoalProgressChart({ history }) {
+  if (!history.length) {
+    return <EmptyChart>Registra un peso objetivo distinto al inicial para ver tu avance.</EmptyChart>;
+  }
+
+  const progressValues = history.map(({ percentage }) => percentage);
+  const minimum = Math.min(0, ...progressValues);
+  const maximum = Math.max(100, ...progressValues);
+  const scaleMinimum = Math.floor(minimum / 20) * 20;
+  const scaleMaximum = Math.ceil(maximum / 20) * 20;
+  const rawStep = (scaleMaximum - scaleMinimum) / 5;
+  const stepMagnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const normalizedStep = rawStep / stepMagnitude;
+  const tickStep = (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10)
+    * stepMagnitude;
+  const firstTick = Math.ceil(scaleMinimum / tickStep) * tickStep;
   const tickValues = Array.from(
-    { length: Math.floor(scaleMaximum / tickStep) + 1 },
-    (_, index) => index * tickStep,
+    { length: Math.floor((scaleMaximum - firstTick) / tickStep) + 1 },
+    (_, index) => firstTick + (index * tickStep),
   );
-  const intervalLabel = (interval) => (
-    `${formatNumber(interval.lower)}–${formatNumber(interval.upper)} kg`
-  );
+  const width = Math.max(560, 74 + (history.length * 52));
+  const height = 250;
+  const left = 44;
+  const right = 18;
+  const top = 18;
+  const bottom = 38;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+  const zeroY = top + ((scaleMaximum / (scaleMaximum - scaleMinimum)) * chartHeight);
+  const y = (value) => top + (((scaleMaximum - value) / (scaleMaximum - scaleMinimum)) * chartHeight);
+  const barWidth = Math.min(32, (chartWidth / history.length) * 0.62);
+  const barGeometry = (value) => {
+    const valueY = y(value);
+    return {
+      y: Math.min(zeroY, valueY),
+      height: Math.max(1, Math.abs(zeroY - valueY)),
+    };
+  };
+  const dateLabel = (date) => {
+    const parts = String(date).split('-');
+    return parts.length >= 3 ? `${parts[2]}/${parts[1]}` : String(date);
+  };
 
   return (
-    <div className="dashboard-histogram">
-      <div className="dashboard-histogram-chart" role="img" aria-label={`Histograma vertical de ${histogram.observations} mediciones de peso`}>
-        <span className="dashboard-histogram-y-label">Frecuencia</span>
-        <div className="dashboard-histogram-plot">
-          <div className="dashboard-histogram-y-ticks" aria-hidden="true">
-            {[...tickValues].reverse().map((tick) => <span key={tick}>{formatNumber(tick)}</span>)}
-          </div>
-          <div className="dashboard-histogram-data">
-            <div className="dashboard-histogram-bars">
-              <div className="dashboard-histogram-gridlines" aria-hidden="true">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <span key={index} style={{ top: `${((index + 1) / 5) * 100}%` }} />
-                ))}
-              </div>
-              {histogram.intervals.map((interval, index) => (
-                <div className="dashboard-histogram-column" key={`${interval.lower}-${index}`} title={`${intervalLabel(interval)} · frecuencia ${interval.frequency}`}>
-                  <span className="dashboard-histogram-column-track" aria-hidden="true">
-                    <span style={{ height: `${(interval.frequency / scaleMaximum) * 100}%` }} />
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="dashboard-histogram-intervals" aria-hidden="true">
-              {histogram.intervals.map((interval, index) => (
-                <small key={`${interval.lower}-label-${index}`}>{intervalLabel(interval)}</small>
-              ))}
-            </div>
-          </div>
-        </div>
+    <div className="dashboard-goal-progress">
+      <div className="dashboard-goal-progress-scroll">
+        <svg
+          className="dashboard-goal-progress-svg"
+          height={height}
+          role="img"
+          viewBox={`0 0 ${width} ${height}`}
+          width={width}
+          aria-label={`Avance al objetivo de peso en ${history.length} mediciones. La barra clara representa el objetivo del 100% y la barra verde el avance del paciente.`}
+        >
+          {tickValues.map((tick) => (
+            <g key={tick}>
+              <line x1={left} y1={y(tick)} x2={width - right} y2={y(tick)} className="dashboard-goal-progress-gridline" />
+              <text x={left - 8} y={y(tick) + 4} textAnchor="end" className="dashboard-goal-progress-tick">{formatNumber(tick)}%</text>
+            </g>
+          ))}
+          <line
+            x1={left}
+            y1={y(100)}
+            x2={width - right}
+            y2={y(100)}
+            className="dashboard-goal-progress-target-line"
+          />
+          <line x1={left} y1={zeroY} x2={width - right} y2={zeroY} className="dashboard-goal-progress-baseline" />
+          <text
+            className="dashboard-goal-progress-y-label"
+            textAnchor="middle"
+            transform={`translate(12 ${top + (chartHeight / 2)}) rotate(-90)`}
+          >
+            Avance al objetivo (%)
+          </text>
+          {history.map(({ date, weight, percentage }, index) => {
+            const centerX = left + (((index + 0.5) / history.length) * chartWidth);
+            const target = barGeometry(100);
+            const actual = barGeometry(percentage);
+            return (
+              <g key={`${date}-${index}`}>
+                <rect
+                  className="dashboard-goal-progress-target-bar"
+                  height={target.height}
+                  width={barWidth}
+                  x={centerX - (barWidth / 2)}
+                  y={target.y}
+                >
+                  <title>{`${date}: objetivo 100%`}</title>
+                </rect>
+                <rect
+                  className="dashboard-goal-progress-patient-bar"
+                  height={actual.height}
+                  width={barWidth}
+                  x={centerX - (barWidth / 2)}
+                  y={actual.y}
+                >
+                  <title>{`${date}: ${formatNumber(percentage)}% de avance · ${formatNumber(weight)} kg`}</title>
+                </rect>
+                <text
+                  className="dashboard-goal-progress-date"
+                  textAnchor="middle"
+                  x={centerX}
+                  y={height - 10}
+                >
+                  {dateLabel(date)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
       </div>
-      <p className="dashboard-histogram-axis">Intervalos de peso (kg) · frecuencia absoluta</p>
-      <dl className="dashboard-stat-summary dashboard-histogram-summary">
-        <div><dt>Observaciones</dt><dd>{histogram.observations}</dd></div>
-        <div><dt>Mínimo / máximo</dt><dd>{formatNumber(histogram.minimum)} / {formatNumber(histogram.maximum)} kg</dd></div>
-        <div><dt>Rango</dt><dd>{formatNumber(histogram.range)} kg</dd></div>
-        <div><dt>Intervalos / amplitud</dt><dd>{histogram.intervalCount} / {formatNumber(histogram.intervalWidth)} kg</dd></div>
-        <div><dt>Media / mediana</dt><dd>{formatNumber(histogram.mean)} / {formatNumber(histogram.median)} kg</dd></div>
-        <div><dt>Varianza / desviación</dt><dd>{formatNumber(histogram.variance)} / {formatNumber(histogram.standardDeviation)} kg</dd></div>
-        <div><dt>Intervalo modal</dt><dd>{intervalLabel(histogram.modalInterval)}</dd></div>
-      </dl>
-      <details className="dashboard-frequency-details">
-        <summary>Frecuencias absolutas, relativas y acumuladas</summary>
-        <div className="dashboard-frequency-table-wrap">
-          <table>
-            <thead><tr><th>Intervalo (kg)</th><th>fᵢ</th><th>hᵢ</th><th>Fᵢ</th><th>%</th></tr></thead>
-            <tbody>{histogram.intervals.map((interval, index) => (
-              <tr key={`${interval.lower}-frequency-${index}`}>
-                <td>{intervalLabel(interval)}</td>
-                <td>{interval.frequency}</td>
-                <td>{formatNumber(interval.relativeFrequency)}</td>
-                <td>{interval.cumulativeFrequency}</td>
-                <td>{formatNumber(interval.percentage)}%</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </details>
+      <ul className="dashboard-goal-progress-legend" aria-hidden="true">
+        <li><span className="dashboard-goal-progress-swatch is-patient" />Avance del paciente</li>
+        <li><span className="dashboard-goal-progress-swatch is-target" />Objetivo (100%)</li>
+      </ul>
     </div>
   );
 }
@@ -258,4 +342,4 @@ function RadarChart({ summary }) {
   );
 }
 
-export { EmptyChart, LineChart, PieChart, RadarChart, VerticalHistogram, formatNumber };
+export { EmptyChart, LineChart, PieChart, RadarChart, WeightGoalProgressChart, formatNumber };

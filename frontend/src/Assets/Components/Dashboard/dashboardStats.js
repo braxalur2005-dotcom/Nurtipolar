@@ -7,6 +7,13 @@ export const NUTRITION_INDICATORS = [
   { key: 'adherence', label: 'Adherencia al plan', unit: '%', max: 100 },
 ];
 
+export const BMI_EXAMPLE_DISTRIBUTION = [
+  { key: 'underweight', label: 'Bajo peso', count: 2 },
+  { key: 'normal', label: 'Peso normal', count: 5 },
+  { key: 'overweight', label: 'Sobrepeso', count: 3 },
+  { key: 'obesity', label: 'Obesidad', count: 2 },
+];
+
 const isValidNumber = (value) => Number.isFinite(Number(value));
 
 export function calculateConsultationSummary(consultations, referenceDate = new Date()) {
@@ -113,86 +120,6 @@ export function getPatientAge(patient) {
   return age;
 }
 
-export function calculateWeightHistogram(measurements) {
-  const weights = measurements
-    .map(({ weight }) => Number(weight))
-    .filter((weight) => Number.isFinite(weight) && weight > 0)
-    .sort((a, b) => a - b);
-  if (!weights.length) {
-    return {
-      observations: 0,
-      values: [],
-      intervals: [],
-      minimum: null,
-      maximum: null,
-      range: null,
-      intervalCount: 0,
-      intervalWidth: null,
-      mean: null,
-      median: null,
-      variance: null,
-      standardDeviation: null,
-      modalInterval: null,
-    };
-  }
-
-  const observations = weights.length;
-  const minimum = weights[0];
-  const maximum = weights[observations - 1];
-  const range = maximum - minimum;
-  const intervalCount = range === 0 || observations === 1
-    ? 1
-    : Math.ceil(1 + (3.322 * Math.log10(observations)));
-  const intervalWidth = range / intervalCount;
-  const intervals = Array.from({ length: intervalCount }, (_, index) => {
-    const lower = minimum + (index * intervalWidth);
-    const upper = index === intervalCount - 1 ? maximum : lower + intervalWidth;
-    const frequency = weights.filter((weight) => (
-      index === intervalCount - 1
-        ? weight >= lower && weight <= upper
-        : weight >= lower && weight < upper
-    )).length;
-    return {
-      lower,
-      upper,
-      frequency,
-      relativeFrequency: frequency / observations,
-      cumulativeFrequency: 0,
-      percentage: (frequency / observations) * 100,
-    };
-  });
-  intervals.reduce((cumulative, interval) => {
-    interval.cumulativeFrequency = cumulative + interval.frequency;
-    return interval.cumulativeFrequency;
-  }, 0);
-
-  const mean = weights.reduce((sum, weight) => sum + weight, 0) / observations;
-  const middle = Math.floor(observations / 2);
-  const median = observations % 2
-    ? weights[middle]
-    : (weights[middle - 1] + weights[middle]) / 2;
-  const variance = weights.reduce((sum, weight) => sum + ((weight - mean) ** 2), 0) / observations;
-  const modalInterval = intervals.reduce((modal, interval) => (
-    !modal || interval.frequency > modal.frequency ? interval : modal
-  ), null);
-
-  return {
-    observations,
-    values: weights,
-    intervals,
-    minimum,
-    maximum,
-    range,
-    intervalCount,
-    intervalWidth,
-    mean,
-    median,
-    variance,
-    standardDeviation: Math.sqrt(variance),
-    modalInterval,
-  };
-}
-
 export function calculateWeightProgress(progress) {
   const measurements = (progress?.weightHistory || [])
     .filter(({ weight, date }) => isValidNumber(weight) && Number(weight) > 0 && date)
@@ -215,6 +142,15 @@ export function calculateWeightProgress(progress) {
   const goalProgress = goalDenominator
     ? ((currentWeight - firstWeight) / goalDenominator) * 100
     : null;
+  const goalProgressHistory = goalDenominator
+    ? measurements.map(({ date, weight }) => ({
+      date,
+      weight: Number(weight),
+      percentage: Number(weight) === firstWeight
+        ? 0
+        : ((Number(weight) - firstWeight) / goalDenominator) * 100,
+    }))
+    : [];
 
   return {
     measurements,
@@ -225,6 +161,7 @@ export function calculateWeightProgress(progress) {
     absoluteChange,
     percentageChange,
     goalProgress,
+    goalProgressHistory,
     distanceToTarget: targetWeight !== null && currentWeight !== null
       ? Math.abs(targetWeight - currentWeight) : null,
     changes: measurements.slice(1).map((measurement, index) => {

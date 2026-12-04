@@ -170,19 +170,38 @@ test('doctor dashboard highlights patient activity and registration', async () =
   expect(screen.getByRole('heading', { name: 'Clasificación de IMC' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Registrar seguimiento nutricional' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Mostrar gráfica: Evolución del peso del paciente' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Clasificación de IMC' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Ocultar gráfica: Clasificación de IMC' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Distribución de pacientes adultos por clasificación de IMC' }))
+    .toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Evolución del peso del paciente' }));
   const doctorWeightChart = await screen.findByRole('img', { name: /Evolución del peso y peso objetivo de Luis Paciente/ });
   const doctorMarkers = Array.from(doctorWeightChart.querySelectorAll('.dashboard-chart-marker'));
-  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#67e89d')).toBe(true);
-  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#f7c75d')).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Clasificación de IMC' }));
-  expect(await screen.findByRole('img', { name: 'Distribución de pacientes adultos por clasificación de IMC' })).toBeInTheDocument();
+  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#7d8b48')).toBe(true);
+  expect(doctorMarkers.some((marker) => marker.style.getPropertyValue('--marker-color') === '#e1b543')).toBe(true);
+  expect(doctorWeightChart.querySelector('.dashboard-chart-area')).toBeInTheDocument();
+  const weightAxisLabels = [...doctorWeightChart.querySelectorAll('.dashboard-chart-axis-label')]
+    .map((label) => label.textContent);
+  expect(weightAxisLabels).toContain('70');
+  expect(weightAxisLabels).toContain('80');
+  expect(weightAxisLabels).not.toContain('0');
   expect(screen.queryByRole('img', { name: /histograma|radar/i })).not.toBeInTheDocument();
   expect(screen.getByText('Seguimientos recientes')).toBeInTheDocument();
   // Un solo botón por destino: planes aparece una vez y Reportes ya no se ofrece al nutriólogo
   expect(screen.getAllByRole('link', { name: /planes nutricionales/i })).toHaveLength(1);
   expect(screen.queryByRole('link', { name: /reportes/i })).not.toBeInTheDocument();
+});
+
+test('doctor dashboard shows a clearly labeled BMI chart example when no eligible measurements exist', async () => {
+  getDoctorPatients.mockResolvedValue([]);
+  useOutletContext.mockReturnValue({
+    user: { id: 'doctor-1', name: 'Dr. Salud', role: 'medico' },
+  });
+  render(<Dashboard />);
+
+  expect(await screen.findByRole('img', {
+    name: 'Ejemplo ficticio de distribución de 12 personas por clasificación de IMC',
+  })).toBeInTheDocument();
+  expect(screen.getByText(/Sin mediciones válidas todavía/)).toBeInTheDocument();
 });
 
 test('doctor can save a measurement with its objectives from the dashboard', async () => {
@@ -234,24 +253,20 @@ test('patient dashboard centers on their plan, appointments and doctor, with no 
   render(<Dashboard />);
 
   expect(await screen.findByText('Consejos de nutrición')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Histograma de mi peso' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Avance hacia mi objetivo' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Indicadores nutricionales' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Histograma de mi peso' })).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByRole('img', { name: /Histograma vertical de 2 mediciones de peso/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Histograma de mi peso' }));
-  const histogramChart = await screen.findByRole('img', { name: 'Histograma vertical de 2 mediciones de peso' });
-  expect(histogramChart).toBeInTheDocument();
-  expect([...histogramChart.querySelectorAll('.dashboard-histogram-y-ticks > span')].map((tick) => tick.textContent))
-    .toEqual(['1', '0']);
-  expect(histogramChart.querySelectorAll('.dashboard-histogram-gridlines > span')).toHaveLength(4);
-  expect(histogramChart.querySelectorAll('.dashboard-histogram-column > strong')).toHaveLength(0);
-  expect(histogramChart.querySelectorAll('.dashboard-histogram-column')).toHaveLength(3);
-  const histogramBars = histogramChart.querySelector('.dashboard-histogram-bars');
-  const histogramIntervals = histogramChart.querySelector('.dashboard-histogram-intervals');
-  expect(histogramBars.nextElementSibling).toBe(histogramIntervals);
-  expect(histogramIntervals.querySelectorAll('small')).toHaveLength(3);
-  fireEvent.click(screen.getByRole('button', { name: 'Ocultar gráfica: Histograma de mi peso' }));
-  expect(screen.queryByRole('img', { name: 'Histograma vertical de 2 mediciones de peso' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mostrar gráfica: Avance hacia mi objetivo' })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('img', { name: /Avance al objetivo de peso en 2 mediciones/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Avance hacia mi objetivo' }));
+  const goalProgressChart = await screen.findByRole('img', { name: /Avance al objetivo de peso en 2 mediciones/ });
+  expect(goalProgressChart).toBeInTheDocument();
+  expect(goalProgressChart.querySelectorAll('.dashboard-goal-progress-patient-bar')).toHaveLength(2);
+  expect(goalProgressChart.querySelectorAll('.dashboard-goal-progress-target-bar')).toHaveLength(2);
+  expect(goalProgressChart.querySelector('.dashboard-goal-progress-patient-bar title').textContent)
+    .toContain('0% de avance');
+  expect(goalProgressChart.querySelectorAll('.dashboard-goal-progress-tick')).toHaveLength(6);
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar gráfica: Avance hacia mi objetivo' }));
+  expect(screen.queryByRole('img', { name: /Avance al objetivo de peso en 2 mediciones/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Indicadores nutricionales' }));
   const radarChart = screen.getByRole('img', { name: /Comparación normalizada de los seis indicadores nutricionales/ });
   expect(radarChart).toBeInTheDocument();
