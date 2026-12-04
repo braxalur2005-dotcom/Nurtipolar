@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/Nurtipolar/static/css/main.0a822da1.css",
-    "main.js": "/Nurtipolar/static/js/main.2a604d40.js",
-    "static/css/918.e55ea22b.chunk.css": "/Nurtipolar/static/css/918.e55ea22b.chunk.css",
-    "static/js/918.96d651b4.chunk.js": "/Nurtipolar/static/js/918.96d651b4.chunk.js",
+    "main.css": "/Nurtipolar/static/css/main.8c40e958.css",
+    "main.js": "/Nurtipolar/static/js/main.114894ed.js",
+    "static/css/918.37dc4778.chunk.css": "/Nurtipolar/static/css/918.37dc4778.chunk.css",
+    "static/js/918.a86210e7.chunk.js": "/Nurtipolar/static/js/918.a86210e7.chunk.js",
     "static/css/897.14c49c12.chunk.css": "/Nurtipolar/static/css/897.14c49c12.chunk.css",
     "static/js/897.95f3487b.chunk.js": "/Nurtipolar/static/js/897.95f3487b.chunk.js",
     "static/css/58.19410b54.chunk.css": "/Nurtipolar/static/css/58.19410b54.chunk.css",
@@ -42,10 +42,10 @@
     "static/media/card-art.jpg": "/Nurtipolar/static/media/card-art.e17294392a815d112350.jpg",
     "static/media/bowl-chia.webp": "/Nurtipolar/static/media/bowl-chia.ef5202f4a20ad9c8b81c.webp",
     "index.html": "/Nurtipolar/index.html",
-    "main.0a822da1.css.map": "/Nurtipolar/static/css/main.0a822da1.css.map",
-    "main.2a604d40.js.map": "/Nurtipolar/static/js/main.2a604d40.js.map",
-    "918.e55ea22b.chunk.css.map": "/Nurtipolar/static/css/918.e55ea22b.chunk.css.map",
-    "918.96d651b4.chunk.js.map": "/Nurtipolar/static/js/918.96d651b4.chunk.js.map",
+    "main.8c40e958.css.map": "/Nurtipolar/static/css/main.8c40e958.css.map",
+    "main.114894ed.js.map": "/Nurtipolar/static/js/main.114894ed.js.map",
+    "918.37dc4778.chunk.css.map": "/Nurtipolar/static/css/918.37dc4778.chunk.css.map",
+    "918.a86210e7.chunk.js.map": "/Nurtipolar/static/js/918.a86210e7.chunk.js.map",
     "897.14c49c12.chunk.css.map": "/Nurtipolar/static/css/897.14c49c12.chunk.css.map",
     "897.95f3487b.chunk.js.map": "/Nurtipolar/static/js/897.95f3487b.chunk.js.map",
     "58.19410b54.chunk.css.map": "/Nurtipolar/static/css/58.19410b54.chunk.css.map",
@@ -77,7 +77,7 @@
     "453.7e80e4da.chunk.js.map": "/Nurtipolar/static/js/453.7e80e4da.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.0a822da1.css",
-    "static/js/main.2a604d40.js"
+    "static/css/main.8c40e958.css",
+    "static/js/main.114894ed.js"
   ]
 }
