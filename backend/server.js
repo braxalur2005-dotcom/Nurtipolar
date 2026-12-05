@@ -1,4 +1,5 @@
 const path = require("node:path");
+const fs = require("node:fs");
 const dns = require("node:dns");
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
@@ -1448,6 +1449,16 @@ registerClinicalRoutes(app, {
 app.use("/api", (request, response) => {
   return response.status(404).json({ message: "La ruta solicitada de la API no existe." });
 });
+
+const frontendBuildPath = path.join(__dirname, "..", "frontend", "build");
+const frontendIndexPath = path.join(frontendBuildPath, "index.html");
+if (fs.existsSync(frontendIndexPath)) {
+  app.use(express.static(frontendBuildPath));
+  app.get(/.*/, (request, response, next) => {
+    if (!request.accepts("html")) return next();
+    return response.sendFile(frontendIndexPath);
+  });
+}
 
 app.use((error, request, response, next) => {
   if (response.headersSent) return next(error);
