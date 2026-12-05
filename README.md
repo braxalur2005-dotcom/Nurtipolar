@@ -48,12 +48,12 @@ El instalador de Windows se genera en `dist/`. La aplicación de escritorio incl
 
 El icono de la aplicación usa el logotipo NutriPolar sobre verde; vuelve a generar el instalador después de cambiarlo.
 
-## Desplegar el backend compartido
+## Desplegar la aplicación web y el backend compartido
 
 1. Asegúrate de tener MongoDB Atlas configurado y accesible desde Render.
-2. En Render crea un Blueprint desde este repositorio y usa `render.yaml`.
+2. En Render crea un Blueprint desde este repositorio y usa `render.yaml`. El servicio compila el frontend y el backend, y sirve ambos desde el mismo dominio para que Safari pueda conservar la cookie de sesión.
 3. En Render configura `MONGO_URI` con la URL de tu base de datos y `SUPERUSER_EMAIL` con el correo de la cuenta que debe ser superusuario. Render genera `SESSION_SECRET`.
-4. Espera a que el health check de `/api/health` responda correctamente y copia la URL HTTPS del servicio.
+4. Espera a que el health check de `/api/health` responda correctamente y abre la URL HTTPS del servicio para usar la aplicación web (por ejemplo, `https://nutripolar-api.onrender.com`). Ya no uses la dirección de GitHub Pages para iniciar sesión: Safari bloquea allí la cookie porque la interfaz y la API están en sitios distintos.
 
 No guardes claves reales en `render.yaml`, `.env.example` ni en el repositorio. Usa las variables secretas del panel de Render.
 

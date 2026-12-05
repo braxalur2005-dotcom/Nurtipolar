@@ -2,9 +2,8 @@ services:
   - type: web
     name: nutripolar-api
     runtime: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: npm --prefix backend install && npm --prefix frontend install && npm --prefix frontend run build
+    startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     envVars:
       - key: MONGO_URI
@@ -15,5 +14,9 @@ services:
         sync: false
       - key: COOKIE_SAME_SITE
         value: none
+      - key: PUBLIC_URL
+        value: /
+      - key: REACT_APP_ROUTER_BASENAME
+        value: /
       - key: FRONTEND_ORIGIN
-        value: "capacitor://localhost,http://localhost,https://localhost,http://127.0.0.1:43127,http://localhost:3000,https://braxalur2005-dotcom.github.io"
+        value: "capacitor://localhost,http://localhost,https://localhost,http://127.0.0.1:43127,http://localhost:3000"
