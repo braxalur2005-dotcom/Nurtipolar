@@ -1,6 +1,6 @@
 # Base de datos de Polar
 
-Todo lo que se hace en la plataforma se guarda en MongoDB, en el **mismo cluster y base de datos** de tu `MONGO_URI`.
+En el modo normal, los datos se guardan en MongoDB, en el **mismo cluster y base de datos** de tu `MONGO_URI`. La modalidad de demostración del navegador es independiente y se describe al final de esta página.
 
 - **Cluster:** `Cluster1` (cluster1.edowbr3.mongodb.net)
 - **Base de datos:** `test` (MongoDB usa `test` cuando la URI no trae un nombre de base)
@@ -73,6 +73,12 @@ users ──┬─< pacientes             (user = cuenta del paciente, medicoAsi
 CONSULTA_PRICE=650   # cobro automático al completar una consulta
 PLAN_PRICE=1500      # cobro automático al asignar un plan
 ```
+
+## Demostración local en el navegador
+
+En la pantalla de inicio de sesión puedes elegir una cuenta de demostración para entrar como superusuario, administrador, nutriólogo o paciente. La demostración crea cuatro nutriólogos, ocho pacientes y ejemplos relacionados de expedientes, consultas, planes, alimentos, solicitudes, notificaciones y finanzas, con actividad desde el 12 de noviembre hasta la fecha actual.
+
+Los cambios se guardan en `localStorage` del navegador actual y no se envían a la API ni a MongoDB. Se conservan al recargar la página, pero no se comparten entre navegadores o dispositivos. Usa **Salir** en la banda de demostración para volver al acceso normal. Todos los nombres y datos clínicos de esta modalidad son ficticios.
 
 ## Correos (opcional)
 

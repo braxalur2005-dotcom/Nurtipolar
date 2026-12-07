@@ -892,7 +892,8 @@
 }
 
 .layout-shell .content .plan-patient-notes {
-  border-left-color: #667942 !important;
+  border: 1px solid rgba(60, 144, 127, 0.28) !important;
+  border-radius: 10px !important;
   background: #E8E9D1 !important;
   color: #0D2410 !important;
 }
@@ -929,6 +930,57 @@
 
 .layout-shell .content :is(.plan-card-actions, .plan-row-actions) button.is-danger svg {
   color: #ffffff !important;
+}
+
+.layout-shell .content .plans-modal-panel .modal-actions {
+  background: #F6EDDC !important;
+  border-top: 0 !important;
+}
+
+.layout-shell .content .plans-modal-panel .modal-actions .btn-cancel {
+  min-height: 42px;
+  padding: 0.65rem 1.25rem;
+  border: 1.5px solid rgba(60, 144, 127, 0.45) !important;
+  border-radius: 12px;
+  background: #FFF9EF !important;
+  color: #153322 !important;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.layout-shell .content .plans-modal-panel .modal-actions .btn-cancel:hover {
+  border-color: #3C907F !important;
+  background: #E8E9D1 !important;
+  color: #0D2410 !important;
+  transform: translateY(-1px);
+}
+
+.layout-shell .content .plans-modal-panel .modal-actions .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.65rem 1.4rem;
+  border: 1.5px solid #667942 !important;
+  border-radius: 12px;
+  background: #667942 !important;
+  color: #ffffff !important;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(102, 121, 66, 0.24);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.layout-shell .content .plans-modal-panel .modal-actions .btn-primary:hover:not(:disabled) {
+  border-color: #556735 !important;
+  background: #556735 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(102, 121, 66, 0.32);
 }
 
 .layout-shell .content .modal-actions .btn-cancel {

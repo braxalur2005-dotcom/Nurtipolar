@@ -1,3 +1,5 @@
+import { getDemoCurrentUser, isDemoModeActive, requestDemoApi } from './demoStore.js';
+
 const configuredApiUrl = process.env.REACT_APP_API_URL;
 const API_URL = configuredApiUrl
   ? configuredApiUrl.replace(/\/+$/, '')
@@ -46,6 +48,8 @@ async function parseResponse(response) {
 }
 
 export async function request(path, options = {}) {
+  if (isDemoModeActive()) return requestDemoApi(path, options);
+
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     credentials: 'include',
@@ -92,6 +96,8 @@ export async function updateOwnProfile(profile) {
 }
 
 export async function getCurrentUser() {
+  if (isDemoModeActive()) return getDemoCurrentUser();
+
   const response = await fetch(`${API_URL}/api/auth/me`, { credentials: 'include' });
   if (response.status === 401) return null;
   const result = await parseResponse(response);

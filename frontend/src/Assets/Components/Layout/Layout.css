@@ -24,6 +24,35 @@
   z-index: 10;
 }
 
+.demo-mode-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(85, 235, 145, 0.3);
+  border-radius: 999px;
+  color: #d1f3e0;
+  background: rgba(35, 160, 75, 0.12);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.demo-mode-indicator button {
+  padding: 0;
+  border: 0;
+  color: #92e6b2;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-mode-indicator button:hover,
+.demo-mode-indicator button:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
 .sidebar-brand-card {
   display: flex;
   align-items: center;

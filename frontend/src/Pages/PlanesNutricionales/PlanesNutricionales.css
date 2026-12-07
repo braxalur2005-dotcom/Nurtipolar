@@ -364,6 +364,12 @@
 .plans-modal-panel {
   width: 100%;
   max-width: 540px;
+  box-sizing: border-box;
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #092214;
   border: 1px solid rgba(98, 239, 160, 0.3);
   border-radius: 20px;
@@ -404,6 +410,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .plans-modal-form label {
@@ -444,24 +453,66 @@
 }
 
 .modal-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: 0.8rem;
-  margin-top: 1rem;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  padding: 0.9rem 0 0.2rem;
+  background: #F6EDDC;
 }
 
 .btn-cancel {
-  padding: 0.65rem 1.15rem;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid rgba(144, 227, 179, 0.2);
-  color: #9ac4ab;
+  min-height: 42px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  background: #FFF9EF;
+  border: 1.5px solid rgba(60, 144, 127, 0.45);
+  color: #153322;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: #E8E9D1;
+  border-color: #3C907F;
+  color: #0D2410;
+  transform: translateY(-1px);
+}
+
+.plans-modal-panel .modal-actions .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.65rem 1.4rem;
+  border-radius: 12px;
+  border: 1.5px solid #667942;
+  background: #667942;
   color: #ffffff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(102, 121, 66, 0.24);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.plans-modal-panel .modal-actions .btn-primary:hover:not(:disabled) {
+  background: #556735;
+  border-color: #556735;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(102, 121, 66, 0.32);
+}
+
+.plans-modal-panel .modal-actions .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 @media (max-width: 900px) {
@@ -477,6 +528,18 @@
   .plans-kpi-grid {
     grid-template-columns: 1fr;
   }
+
+  .plans-modal-backdrop {
+    padding: 1rem;
+  }
+
+  .plans-modal-panel {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.1rem;
+    border-radius: 16px;
+  }
+
   .form-row-2,
   .form-row-3 {
     grid-template-columns: 1fr;

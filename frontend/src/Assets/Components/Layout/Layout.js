@@ -20,6 +20,7 @@ import brandImage from '../../Picture/nutripolar-sidebar-transparent.png';
 import mobileBrandImage from '../../Picture/nutripolar-sidebar-mobile.png';
 import Login from '../Login/Login.js';
 import { changePassword, getCurrentUser, logoutUser } from '../Login/authStore.js';
+import { exitDemoMode, isDemoModeActive } from '../Login/demoStore.js';
 import { getPasswordPolicyError } from '../Login/passwordPolicy.js';
 import PatientSearch from './PatientSearch.js';
 import NotificationBell from './NotificationBell.js';
@@ -209,6 +210,7 @@ function Layout() {
   const [signedInRole, setSignedInRole] = useState('');
   const [signedInMustChangePassword, setSignedInMustChangePassword] = useState(false);
   const [signedInId, setSignedInId] = useState('');
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [authError, setAuthError] = useState('');
   const location = useLocation();
@@ -250,6 +252,7 @@ function Layout() {
 
   useEffect(() => {
     let isMounted = true;
+    setIsDemoMode(isDemoModeActive());
     getCurrentUser().then((user) => {
       if (isMounted && user) {
         setSignedInId(user.id);
@@ -267,6 +270,7 @@ function Layout() {
         setSignedInRole(user.role || 'usuario');
         setSignedInMustChangePassword(user.mustChangePassword === true);
         setIsSignedIn(true);
+        setIsDemoMode(user.isDemo === true || isDemoModeActive());
       }
     }).catch((error) => {
       console.error('No se pudo recuperar la sesión:', error);
@@ -286,6 +290,7 @@ function Layout() {
 
   function handleLogin(user) {
     setAuthError('');
+    setIsDemoMode(user.isDemo === true || isDemoModeActive());
     setSignedInId(user.id);
     setSignedInEmail(user.email);
     setSignedInName(user.name);
@@ -324,6 +329,21 @@ function Layout() {
     }
   }
 
+  function handleExitDemoMode() {
+    exitDemoMode();
+    setIsDemoMode(false);
+    setIsSignedIn(false);
+    setSignedInId('');
+    setSignedInEmail('');
+    setSignedInName('');
+    setSignedInAvatar('');
+    setSignedInProfile({});
+    setSignedInRole('');
+    setSignedInMustChangePassword(false);
+    setAuthError('');
+    navigate('/');
+  }
+
   return (
     <div className={`layout-shell${isSidebarCollapsed ? ' sidebar-collapsed' : ''}${navItems.length >= 8 ? ' nav-many' : ''}`}>
       <header className="topbar">
@@ -347,6 +367,12 @@ function Layout() {
           <PatientSearch />
         )}
         <div className="topbar-actions">
+          {isDemoMode && (
+            <div className="demo-mode-indicator">
+              <span>Demostración local</span>
+              <button type="button" onClick={handleExitDemoMode}>Salir</button>
+            </div>
+          )}
           <HelpMenu isSignedIn={isSignedIn} role={signedInRole} />
           <NotificationBell isSignedIn={isSignedIn} />
           <div className="user-menu" aria-label="Usuario actual">
