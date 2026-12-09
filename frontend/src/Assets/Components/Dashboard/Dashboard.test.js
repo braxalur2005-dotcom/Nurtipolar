@@ -110,9 +110,46 @@ test('superuser dashboard summarizes accounts and recent medical records', async
 
   expect(await screen.findByText('Expedientes recientes')).toBeInTheDocument();
   expect(await screen.findByText('POL-123')).toBeInTheDocument();
-  expect(screen.getByText('Cuentas por rol')).toBeInTheDocument();
+  expect(screen.getByText('Directorio analítico')).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Pacientes' }));
+  expect(screen.getByRole('button', { name: 'Ver gráficas de Luis Paciente' })).toBeInTheDocument();
   expect(getAdminMedicalRecords).toHaveBeenCalledTimes(1);
 });
+
+test.each(['superusuario', 'administrador'])(
+  '%s dashboard charts doctors and all patients, including those without records',
+  async (role) => {
+    getUsers.mockResolvedValue([
+      ...accounts,
+      { id: 'doctor-2', name: 'Nutriólogo inactivo', role: 'medico', isActive: false },
+      { id: 'patient-2', name: 'Paciente sin expediente', role: 'usuario' },
+    ]);
+    useOutletContext.mockReturnValue({ user: { id: 'manager-1', name: 'Gestión', role } });
+    render(<Dashboard />);
+
+    const region = screen.getByRole('region', { name: 'Estadísticas de nutriólogos y pacientes' });
+    const doctorChart = await within(region).findByRole('img', { name: 'Distribución de nutriólogos por estado de cuenta' });
+    const patientChart = within(region).getByRole('img', { name: 'Distribución de pacientes por asignación de nutriólogo' });
+    expect(doctorChart).toHaveTextContent('Activos: 1');
+    expect(doctorChart).toHaveTextContent('Inactivos: 1');
+    expect(patientChart).toHaveTextContent('Asignados: 1');
+    expect(patientChart).toHaveTextContent('Sin asignar: 1');
+  },
+);
+
+test.each(['superusuario', 'administrador'])(
+  '%s dashboard reports directory failures instead of showing empty charts',
+  async (role) => {
+    getUsers.mockRejectedValue(new Error('Directorio no disponible'));
+    useOutletContext.mockReturnValue({ user: { id: 'manager-1', name: 'Gestión', role } });
+    render(<Dashboard />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Directorio no disponible');
+    const region = screen.getByRole('region', { name: 'Estadísticas de nutriólogos y pacientes' });
+    expect(within(region).getAllByText('No se pudieron cargar los datos del directorio.')).toHaveLength(2);
+    expect(within(region).queryByRole('img')).not.toBeInTheDocument();
+  },
+);
 
 test('administrator dashboard shows account metrics and quick actions', async () => {
   const currentMonth = new Date().toISOString().slice(0, 7);
@@ -124,17 +161,16 @@ test('administrator dashboard shows account metrics and quick actions', async ()
   });
   render(<Dashboard />);
 
-  expect(await screen.findByText('Distribución de cuentas')).toBeInTheDocument();
+  expect(await screen.findByText('Directorio analítico')).toBeInTheDocument();
   expect(screen.getByText('Últimas cuentas')).toBeInTheDocument();
   expect(screen.getByText('Consultas realizadas por mes')).toBeInTheDocument();
   expect(screen.getByText('Estado de las consultas')).toBeInTheDocument();
-  const monthlyChartToggle = screen.getByRole('button', { name: 'Mostrar gráfica: Consultas realizadas por mes' });
-  fireEvent.click(monthlyChartToggle);
+  const monthlyChartToggle = screen.getByRole('button', { name: 'Ocultar gráfica: Consultas realizadas por mes' });
+  expect(monthlyChartToggle).toHaveAttribute('aria-expanded', 'true');
   const monthlyChart = await screen.findByRole('img', { name: /Consultas completadas por mes/ });
   expect(monthlyChart.querySelector('.dashboard-chart-line')).toHaveStyle('--series-color: #67e89d');
   fireEvent.click(screen.getByRole('button', { name: 'Ocultar gráfica: Consultas realizadas por mes' }));
   expect(screen.queryByRole('img', { name: /Consultas completadas por mes/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar gráfica: Estado de las consultas' }));
   expect(await screen.findByRole('img', { name: 'Distribución de consultas por estado' })).toBeInTheDocument();
   const accountMetrics = within(screen.getByRole('region', { name: 'Resumen de cuentas' }));
   expect(accountMetrics.getByText('Pacientes registrados')).toBeInTheDocument();
@@ -146,6 +182,82 @@ test('administrator dashboard shows account metrics and quick actions', async ()
   expect(getConsultas).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('link', { name: /Administrar usuarios/i })).toHaveAttribute('href', '/usuarios');
   expect(getAdminMedicalRecords).toHaveBeenCalledTimes(1);
+});
+
+test('superuser opens a patient profile with patient charts', async () => {
+  getAdminMedicalRecords.mockResolvedValue({
+    doctors: [{ id: 'doctor-1', name: 'Dr. Salud' }],
+    patients: [{
+      user: accounts[2],
+      record: {
+        id: 'record-1',
+        folio: 'POL-123',
+        assignedDoctor: { id: 'doctor-1', name: 'Dr. Salud' },
+        completedAt: null,
+        data: {},
+        progress: {
+          targetWeight: 70,
+          weightHistory: [{ date: '2026-01-01', weight: 80 }, { date: '2026-02-01', weight: 78 }],
+          indicators: {
+            hydration: { value: 1.5, target: 2 },
+            protein: { value: 80, target: 100 },
+          },
+        },
+      },
+    }],
+  });
+  useOutletContext.mockReturnValue({
+    user: { id: 'super-1', name: 'Axel', role: 'superusuario' },
+  });
+  render(<Dashboard />);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Pacientes' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver gráficas de Luis Paciente' }));
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Avance hacia el objetivo');
+  expect(screen.getByRole('heading', { name: 'Indicadores nutricionales' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /Comparación normalizada/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar gráficas de la cuenta' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('superuser opens a nutritionist profile with patient and BMI charts', async () => {
+  getAdminMedicalRecords.mockResolvedValue({
+    doctors: [{ id: 'doctor-1', name: 'Dr. Salud' }],
+    patients: [{
+      user: accounts[2],
+      record: {
+        id: 'record-1',
+        folio: 'POL-123',
+        assignedDoctor: { id: 'doctor-1', name: 'Dr. Salud' },
+        data: { edad: '35' },
+        progress: {
+          heightCm: 170,
+          weightHistory: [{ date: '2026-01-01', weight: 80 }],
+        },
+      },
+    }],
+  });
+  useOutletContext.mockReturnValue({ user: { id: 'super-1', name: 'Axel', role: 'superusuario' } });
+  render(<Dashboard />);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Nutriólogos' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver gráficas de Dr. Salud' }));
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Evolución del peso');
+  expect(screen.getByRole('heading', { name: 'Clasificación de IMC' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Evolución del peso de Luis Paciente' })).toBeInTheDocument();
+});
+
+test('superuser opens an administrator profile with consultation charts', async () => {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  getConsultas.mockResolvedValue([{ date: `${currentMonth}-10`, status: 'Completada' }]);
+  useOutletContext.mockReturnValue({ user: { id: 'super-1', name: 'Axel', role: 'superusuario' } });
+  render(<Dashboard />);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Administradores' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Ver gráficas de Ana Admin' }));
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Consultas realizadas por mes');
+  expect(screen.getByRole('img', { name: 'Consultas completadas por mes' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Distribución de consultas por estado' })).toBeInTheDocument();
 });
 
 test('doctor dashboard highlights patient activity and registration', async () => {

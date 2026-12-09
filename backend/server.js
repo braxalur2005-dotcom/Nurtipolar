@@ -1257,7 +1257,7 @@ app.get("/api/admin/medical-records", requireAuthenticatedUser, requirePasswordC
       owner: { $in: patients.map((patient) => patient._id) },
     }).populate("assignedDoctor", "name email");
     const recordsByOwner = new Map(
-      records.map((record) => [record.owner.toString(), publicMedicalRecord(record, { includeProgress: false })]),
+      records.map((record) => [record.owner.toString(), publicMedicalRecord(record)]),
     );
     const doctors = await User.find({ role: "medico" })
       .select("name email isActive")

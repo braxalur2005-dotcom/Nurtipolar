@@ -616,7 +616,7 @@ export async function requestDemoApi(path, options = {}) {
       })),
       patients: state.users.filter(({ role, accountStatus }) => role === 'usuario' && accountStatus !== 'pendiente').map((patient) => ({
         user: { ...patient },
-        record: medicalRecord(state, findRecord(state, patient.id), false),
+        record: medicalRecord(state, findRecord(state, patient.id)),
       })),
     };
   }

@@ -175,7 +175,8 @@ function WeightGoalProgressChart({ history }) {
     return <EmptyChart>Registra un peso objetivo distinto al inicial para ver tu avance.</EmptyChart>;
   }
 
-  const progressValues = history.map(({ percentage }) => percentage);
+  const displayHistory = history.slice().reverse();
+  const progressValues = displayHistory.map(({ percentage }) => percentage);
   const minimum = Math.min(0, ...progressValues);
   const maximum = Math.max(100, ...progressValues);
   const scaleMinimum = Math.floor(minimum / 20) * 20;
@@ -190,7 +191,7 @@ function WeightGoalProgressChart({ history }) {
     { length: Math.floor((scaleMaximum - firstTick) / tickStep) + 1 },
     (_, index) => firstTick + (index * tickStep),
   );
-  const width = Math.max(560, 74 + (history.length * 52));
+  const width = Math.max(560, 74 + (displayHistory.length * 52));
   const height = 250;
   const left = 44;
   const right = 18;
@@ -200,7 +201,7 @@ function WeightGoalProgressChart({ history }) {
   const chartHeight = height - top - bottom;
   const zeroY = top + ((scaleMaximum / (scaleMaximum - scaleMinimum)) * chartHeight);
   const y = (value) => top + (((scaleMaximum - value) / (scaleMaximum - scaleMinimum)) * chartHeight);
-  const barWidth = Math.min(32, (chartWidth / history.length) * 0.62);
+  const barWidth = Math.min(32, (chartWidth / displayHistory.length) * 0.62);
   const barGeometry = (value) => {
     const valueY = y(value);
     return {
@@ -222,7 +223,7 @@ function WeightGoalProgressChart({ history }) {
           role="img"
           viewBox={`0 0 ${width} ${height}`}
           width={width}
-          aria-label={`Avance al objetivo de peso en ${history.length} mediciones. La barra clara representa el objetivo del 100% y la barra verde el avance del paciente.`}
+          aria-label={`Avance al objetivo de peso en ${displayHistory.length} mediciones, de la más reciente a la más antigua. La barra clara representa el objetivo del 100% y la barra verde el avance del paciente.`}
         >
           {tickValues.map((tick) => (
             <g key={tick}>
@@ -245,8 +246,8 @@ function WeightGoalProgressChart({ history }) {
           >
             Avance al objetivo (%)
           </text>
-          {history.map(({ date, weight, percentage }, index) => {
-            const centerX = left + (((index + 0.5) / history.length) * chartWidth);
+          {displayHistory.map(({ date, weight, percentage }, index) => {
+            const centerX = left + (((index + 0.5) / displayHistory.length) * chartWidth);
             const target = barGeometry(100);
             const actual = barGeometry(percentage);
             return (

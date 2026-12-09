@@ -8,12 +8,14 @@ import {
   FiChevronDown,
   FiClock,
   FiDollarSign,
+  FiEye,
   FiFileText,
   FiHeart,
   FiLock,
   FiShield,
   FiUser,
   FiUsers,
+  FiX,
 } from 'react-icons/fi';
 import otterAppleImage from '../../Picture/nutripolar-complementary-transparent.png';
 import bowlImage from '../../Picture/bowl-chia.webp';
@@ -44,12 +46,6 @@ import {
   getUsers,
 } from '../Login/authStore.js';
 import './Dashboard.css';
-
-const roles = [
-  { key: 'administrador', label: 'Administradores' },
-  { key: 'medico', label: 'Nutriólogos' },
-  { key: 'usuario', label: 'Usuarios' },
-];
 
 const patientFields = [
   'nombreCompleto',
@@ -144,6 +140,273 @@ function DashboardHeader({ eyebrow, title, description, badge, avatar, actionLab
   );
 }
 
+function DirectoryCharts({ accounts, medicalDirectory, isLoading, loadError }) {
+  const doctors = accounts.filter(({ role }) => role === 'medico');
+  const patients = accounts.filter(({ role }) => role === 'usuario');
+  const recordsByPatient = new Map((medicalDirectory?.patients || []).map(({ user, record }) => [user.id, record]));
+  const assignedPatients = patients.filter(({ id }) => recordsByPatient.get(id)?.assignedDoctor?.id).length;
+  const activeDoctors = doctors.filter(({ isActive }) => isActive !== false).length;
+  const charts = [
+    {
+      title: 'Nutriólogos por estado',
+      description: 'Estado de las cuentas de nutriólogos.',
+      ariaLabel: 'Distribución de nutriólogos por estado de cuenta',
+      items: [
+        { key: 'active', label: 'Activos', count: activeDoctors },
+        { key: 'inactive', label: 'Inactivos', count: doctors.length - activeDoctors },
+      ],
+    },
+    {
+      title: 'Pacientes por asignación',
+      description: 'Pacientes con o sin nutriólogo asignado, incluidos quienes no tienen expediente.',
+      ariaLabel: 'Distribución de pacientes por asignación de nutriólogo',
+      items: [
+        { key: 'assigned', label: 'Asignados', count: assignedPatients },
+        { key: 'unassigned', label: 'Sin asignar', count: patients.length - assignedPatients },
+      ],
+    },
+  ];
+
+  return (
+    <section className="dashboard-directory-charts" aria-label="Estadísticas de nutriólogos y pacientes">
+      {charts.map(({ title, description, ariaLabel, items }) => (
+        <article className="dashboard-panel dashboard-directory-chart" key={title}>
+          <div className="dashboard-panel-heading">
+            <div><p className="dashboard-eyebrow">DIRECTORIO</p><h3>{title}</h3></div>
+            <FiBarChart2 aria-hidden="true" />
+          </div>
+          <p className="dashboard-directory-description">{description}</p>
+          {isLoading ? (
+            <EmptyChart>Cargando datos del directorio…</EmptyChart>
+          ) : loadError ? (
+            <EmptyChart>No se pudieron cargar los datos del directorio.</EmptyChart>
+          ) : (
+            <PieChart ariaLabel={ariaLabel} items={items} />
+          )}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function AccountChartsModal({ account, record, doctorPatients, consultations, onClose }) {
+  const consultationSummary = calculateConsultationSummary(consultations);
+  const consultationTotal = consultationSummary.statuses.reduce((sum, item) => sum + item.count, 0);
+  const patientProgress = calculateWeightProgress(record?.progress);
+  const patientRadar = calculateRadarSummary(record?.progress?.indicators);
+  const bmiDistribution = calculateBmiDistribution(doctorPatients);
+  const [selectedPatientId, setSelectedPatientId] = useState(doctorPatients[0]?.id || '');
+  const selectedPatient = doctorPatients.find(({ id }) => id === selectedPatientId) || doctorPatients[0] || null;
+  const doctorProgress = calculateWeightProgress(selectedPatient?.progress);
+  const doctorWeightSeries = doctorProgress.measurements.length
+    ? [
+      {
+        label: 'Peso registrado (kg)',
+        color: '#7d8b48',
+        markerColor: '#7d8b48',
+        areaColor: 'rgba(125, 139, 72, 0.18)',
+        values: doctorProgress.measurements.map(({ weight }) => Number(weight)),
+      },
+      ...(doctorProgress.targetWeight === null ? [] : [{
+        label: 'Objetivo (kg)',
+        color: '#d3a62d',
+        markerColor: '#d3a62d',
+        dash: '6 4',
+        values: doctorProgress.measurements.map(() => doctorProgress.targetWeight),
+      }]),
+    ]
+    : [];
+
+  useEffect(() => {
+    setSelectedPatientId(doctorPatients[0]?.id || '');
+  }, [account.id, doctorPatients]);
+
+  return (
+    <div className="dashboard-account-modal-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section className="dashboard-account-modal" role="dialog" aria-modal="true" aria-labelledby="account-charts-title">
+        <header className="dashboard-account-modal-header">
+          <div>
+            <p className="dashboard-eyebrow">PERFIL ANALÍTICO</p>
+            <h2 id="account-charts-title">{account.name}</h2>
+            <p>{account.role === 'medico' ? 'Gráficas de nutriólogo y pacientes asignados.' : account.role === 'usuario' ? 'Gráficas del plan nutricional del paciente.' : 'Gráficas generales del panel administrativo.'}</p>
+          </div>
+          <button type="button" className="dashboard-account-modal-close" aria-label="Cerrar gráficas de la cuenta" onClick={onClose}>
+            <FiX aria-hidden="true" />
+          </button>
+        </header>
+
+        {account.role === 'usuario' && (
+          <div className="dashboard-modal-chart-grid">
+            <article className="card dashboard-chart-card">
+              <div className="card-header"><div className="title-group"><FiBarChart2 aria-hidden="true" /><h3>Avance hacia el objetivo</h3></div></div>
+              <WeightGoalProgressChart history={patientProgress.goalProgressHistory} />
+              <dl className="dashboard-stat-summary">
+                <div><dt>Peso actual</dt><dd>{patientProgress.currentWeight === null ? '—' : `${formatNumber(patientProgress.currentWeight)} kg`}</dd></div>
+                <div><dt>Avance</dt><dd>{patientProgress.goalProgress === null ? '—' : `${formatNumber(patientProgress.goalProgress)}%`}</dd></div>
+              </dl>
+            </article>
+            <article className="card dashboard-chart-card">
+              <div className="card-header"><div className="title-group"><FiActivity aria-hidden="true" /><h3>Indicadores nutricionales</h3></div></div>
+              <RadarChart summary={patientRadar} />
+              <p className="dashboard-chart-description">Cumplimiento respecto a los objetivos definidos en el plan.</p>
+            </article>
+          </div>
+        )}
+
+        {account.role === 'medico' && (
+          <div className="dashboard-modal-chart-grid">
+            <article className="card dashboard-chart-card">
+              <div className="card-header dashboard-chart-heading">
+                <div className="title-group"><FiBarChart2 aria-hidden="true" /><h3>Evolución del peso</h3></div>
+                <label className="dashboard-chart-select">Paciente
+                  <select aria-label="Paciente del perfil analítico" value={selectedPatient?.id || ''} onChange={(event) => setSelectedPatientId(event.target.value)} disabled={!doctorPatients.length}>
+                    {!doctorPatients.length && <option value="">Sin pacientes asignados</option>}
+                    {doctorPatients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name}</option>)}
+                  </select>
+                </label>
+              </div>
+              {doctorProgress.measurements.length ? (
+                <>
+                  <LineChart
+                    ariaLabel={`Evolución del peso de ${selectedPatient.name}`}
+                    labels={doctorProgress.measurements.map(({ date }) => date.slice(5))}
+                    fitToData
+                    yAxisLabel="Peso (kg)"
+                    series={doctorWeightSeries}
+                  />
+                  <ul className="dashboard-chart-legend-inline">
+                    <li><i className="is-weight" />Peso registrado</li>
+                    {doctorProgress.targetWeight !== null && <li><i className="is-target" />Objetivo: {formatNumber(doctorProgress.targetWeight)} kg</li>}
+                  </ul>
+                  <dl className="dashboard-stat-summary">
+                    <div><dt>Peso actual</dt><dd>{doctorProgress.currentWeight === null ? '—' : `${formatNumber(doctorProgress.currentWeight)} kg`}</dd></div>
+                    <div><dt>Distancia al objetivo</dt><dd>{doctorProgress.distanceToTarget === null ? '—' : `${formatNumber(doctorProgress.distanceToTarget)} kg`}</dd></div>
+                  </dl>
+                </>
+              ) : <EmptyChart>{selectedPatient ? 'Este paciente no tiene mediciones.' : 'Este nutriólogo no tiene pacientes asignados.'}</EmptyChart>}
+            </article>
+            <article className="card dashboard-chart-card">
+              <div className="card-header"><div className="title-group"><FiHeart aria-hidden="true" /><h3>Clasificación de IMC</h3></div></div>
+              {bmiDistribution.patients.length
+                ? <PieChart ariaLabel="Distribución de pacientes por clasificación de IMC" items={bmiDistribution.categories} />
+                : <EmptyChart>No hay mediciones válidas para calcular el IMC.</EmptyChart>}
+            </article>
+          </div>
+        )}
+
+        {account.role === 'administrador' && (
+          <div className="dashboard-modal-chart-grid">
+            <article className="card dashboard-chart-card">
+              <div className="card-header"><div className="title-group"><FiBarChart2 aria-hidden="true" /><h3>Consultas realizadas por mes</h3></div></div>
+              {consultationTotal ? <LineChart ariaLabel="Consultas completadas por mes" labels={consultationSummary.months.map(({ label }) => label)} series={[{ label: 'Consultas realizadas', color: '#67e89d', values: consultationSummary.months.map(({ count }) => count) }]} /> : <EmptyChart>No hay consultas registradas para analizar.</EmptyChart>}
+            </article>
+            <article className="card dashboard-chart-card">
+              <div className="card-header"><div className="title-group"><FiActivity aria-hidden="true" /><h3>Estado de las consultas</h3></div></div>
+              <PieChart ariaLabel="Distribución de consultas por estado" items={consultationSummary.statuses} />
+            </article>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function AccountAnalyticsDirectory({ accounts, medicalDirectory, consultations, isLoading, loadError, viewerRole }) {
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState({});
+  const records = medicalDirectory?.patients || [];
+  const normalizeIdentity = (value) => String(value || '').trim().toLowerCase();
+  const belongsToDoctor = (record, account) => {
+    const assignedDoctor = record?.assignedDoctor;
+    if (!assignedDoctor) return false;
+    const assignedId = normalizeIdentity(assignedDoctor.id || assignedDoctor._id);
+    const accountId = normalizeIdentity(account.id || account._id);
+    if (assignedId && accountId && assignedId === accountId) return true;
+    const assignedEmail = normalizeIdentity(assignedDoctor.email);
+    const accountEmail = normalizeIdentity(account.email);
+    if (assignedEmail && accountEmail && assignedEmail === accountEmail) return true;
+    return normalizeIdentity(assignedDoctor.name) === normalizeIdentity(account.name);
+  };
+  const profiles = accounts
+    .filter(({ role }) => viewerRole === 'administrador' ? ['medico', 'usuario'].includes(role) : ['administrador', 'medico', 'usuario'].includes(role))
+    .map((account) => {
+      const patientRecord = records.find(({ user }) => normalizeIdentity(user.id || user._id) === normalizeIdentity(account.id || account._id))?.record || null;
+      const doctorPatients = records
+        .filter(({ record }) => belongsToDoctor(record, account))
+        .map(({ user, record }) => ({
+          ...user,
+          age: record.data?.edad,
+          dateOfBirth: record.data?.fechaNacimiento,
+          progress: record.progress || {},
+        }));
+      return { account, record: patientRecord, doctorPatients };
+    });
+  const selectedProfile = profiles.find(({ account }) => account.id === selectedAccountId);
+  const groups = [
+    { role: 'administrador', title: 'Administradores' },
+    { role: 'medico', title: 'Nutriólogos' },
+    { role: 'usuario', title: 'Pacientes' },
+  ];
+
+  return (
+    <>
+      <article className="dashboard-panel dashboard-analytics-directory">
+        <div className="dashboard-panel-heading">
+          <div><p className="dashboard-eyebrow">PERFILES</p><h3>Directorio analítico</h3></div>
+          <FiUsers aria-hidden="true" />
+        </div>
+        <p className="dashboard-directory-description">Selecciona el ojo para consultar todas las gráficas disponibles para cada cuenta.</p>
+        {isLoading ? <EmptyChart>Cargando perfiles…</EmptyChart> : loadError ? <EmptyChart>No se pudieron cargar los perfiles.</EmptyChart> : (
+          <div className="dashboard-profile-groups">
+            {groups.map((group) => {
+              const groupProfiles = profiles.filter(({ account }) => account.role === group.role);
+              if (!groupProfiles.length) return null;
+              return (
+                <section className="dashboard-profile-group" key={group.role}>
+                  <button
+                    type="button"
+                    className="dashboard-profile-group-toggle"
+                    aria-label={group.title}
+                    aria-expanded={Boolean(expandedGroups[group.role])}
+                    onClick={() => setExpandedGroups((current) => ({ ...current, [group.role]: !current[group.role] }))}
+                  >
+                    <h4>{group.title}</h4>
+                    <span>{groupProfiles.length}</span>
+                  </button>
+                  {expandedGroups[group.role] && (
+                    <div className="dashboard-profile-group-content">
+                      {groupProfiles.map(({ account, record, doctorPatients }, profileIndex) => (
+                        <div className="dashboard-profile-row" key={`${group.role}-${profileIndex}-${account.id || account.email || account.name}`}>
+                          <span><strong>{account.name}</strong><small>{account.email}</small></span>
+                          <span className="dashboard-profile-meta">{account.role === 'medico' ? `${doctorPatients.length} pacientes` : account.role === 'usuario' ? (record ? 'Expediente disponible' : 'Sin expediente') : 'Panel administrativo'}</span>
+                          <button type="button" className="dashboard-profile-view" aria-label={`Ver gráficas de ${account.name}`} title={`Ver gráficas de ${account.name}`} onClick={() => setSelectedAccountId(account.id)}>
+                            <FiEye aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </article>
+      {selectedProfile && (
+        <AccountChartsModal
+          account={selectedProfile.account}
+          record={selectedProfile.record}
+          doctorPatients={selectedProfile.doctorPatients}
+          consultations={consultations}
+          onClose={() => setSelectedAccountId('')}
+        />
+      )}
+    </>
+  );
+}
+
 function Dashboard() {
   const { user, onRequireLogin } = useOutletContext();
   const role = user?.role || 'usuario';
@@ -154,12 +417,16 @@ function Dashboard() {
   const [consultasError, setConsultasError] = useState('');
   const [areConsultasLoading, setAreConsultasLoading] = useState(true);
   const [selectedPatientId, setSelectedPatientId] = useState('');
-  const [expandedCharts, setExpandedCharts] = useState({ 'doctor-bmi-chart': true });
+  const [expandedCharts, setExpandedCharts] = useState({
+    'admin-consultations-chart': true,
+    'admin-consultation-status': true,
+    'doctor-bmi-chart': true,
+  });
   const toggleChart = (chartId) => {
     setExpandedCharts((current) => ({ ...current, [chartId]: !current[chartId] }));
   };
   useEffect(() => {
-    if (!user || !['administrador', 'usuario', 'medico'].includes(user.role)) {
+    if (!user || !['administrador', 'superusuario', 'usuario', 'medico'].includes(user.role)) {
       setConsultas([]);
       setAreConsultasLoading(false);
       return undefined;
@@ -258,12 +525,6 @@ function Dashboard() {
     };
   }, [role, user]);
 
-  const accountCounts = useMemo(() => roles.map(({ key, label }) => ({
-    key,
-    label,
-    total: accounts.filter((account) => account.role === key).length,
-    active: accounts.filter((account) => account.role === key && account.isActive !== false).length,
-  })), [accounts]);
   const personalData = personalRecord?.data || {};
   const assignedDoctor = personalRecord?.assignedDoctor || null;
   const filledFields = patientFields.filter((field) => String(personalData[field] || '').trim()).length;
@@ -276,9 +537,6 @@ function Dashboard() {
     const records = (medicalDirectory?.patients || []).filter(({ record }) => record);
     const patients = accounts.filter((account) => account.role === 'usuario');
     const blockedAccounts = accounts.filter((account) => account.isActive === false).length;
-    const unassignedRecords = records.filter(({ record }) => !record.assignedDoctor).length;
-    const maxRoleCount = Math.max(1, ...accountCounts.map(({ total }) => total));
-
     return (
       <div className="dashboard role-dashboard superuser-dashboard">
         <DashboardHeader
@@ -289,30 +547,16 @@ function Dashboard() {
         />
         {loadError && <p className="admin-dashboard-error" role="alert">{loadError}</p>}
         <section className="role-metrics-grid" aria-label="Indicadores del sistema">
-          <Metric detail="Todas las cuentas del sistema" icon={FiUsers} label="Cuentas registradas" value={isLoading ? '—' : accounts.length} />
-          <Metric detail={`${patients.filter((account) => account.isActive !== false).length} activas`} icon={FiHeart} label="Usuarios" value={isLoading ? '—' : patients.length} tone="is-green" />
-          <Metric detail="Expedientes existentes" icon={FiFileText} label="Expedientes médicos" value={isLoading ? '—' : records.length} tone="is-violet" />
-          <Metric detail="Requieren revisión de acceso" icon={FiLock} label="Cuentas bloqueadas" value={isLoading ? '—' : blockedAccounts} tone="is-rose" />
+          <Metric detail="Todas las cuentas del sistema" icon={FiUsers} label="Cuentas registradas" value={isLoading || loadError ? '—' : accounts.length} />
+          <Metric detail={isLoading || loadError ? 'Estado no disponible' : `${patients.filter((account) => account.isActive !== false).length} activas`} icon={FiHeart} label="Usuarios" value={isLoading || loadError ? '—' : patients.length} tone="is-green" />
+          <Metric detail="Expedientes existentes" icon={FiFileText} label="Expedientes médicos" value={isLoading || loadError ? '—' : records.length} tone="is-violet" />
+          <Metric detail="Requieren revisión de acceso" icon={FiLock} label="Cuentas bloqueadas" value={isLoading || loadError ? '—' : blockedAccounts} tone="is-rose" />
         </section>
 
+        <DirectoryCharts accounts={accounts} medicalDirectory={medicalDirectory} isLoading={isLoading} loadError={loadError} />
+
         <section className="dashboard-insights-grid" aria-label="Resumen administrativo">
-          <article className="dashboard-panel role-distribution">
-            <div className="dashboard-panel-heading">
-              <div><p className="dashboard-eyebrow">ACCESOS</p><h3>Cuentas por rol</h3></div>
-              <FiActivity aria-hidden="true" />
-            </div>
-            {accountCounts.map((item) => (
-              <div className="role-bar-row" key={item.key}>
-                <div><span>{item.label}</span><strong>{item.total}</strong></div>
-                <div className="role-bar-track" aria-label={`${item.label}: ${item.total}`}>
-                  <span className={`role-bar-fill role-${item.key}`} style={{ width: `${(item.total / maxRoleCount) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-            <p className="dashboard-panel-footnote">
-              {medicalDirectory?.doctors?.length || 0} nutriólogos disponibles · {unassignedRecords} expedientes sin nutriólogo asignado
-            </p>
-          </article>
+          <AccountAnalyticsDirectory accounts={accounts} medicalDirectory={medicalDirectory} consultations={consultas} isLoading={isLoading} loadError={loadError} viewerRole={role} />
 
           <article className="dashboard-panel dashboard-quick-actions">
             <div className="dashboard-panel-heading">
@@ -331,7 +575,7 @@ function Dashboard() {
             <Link to="/expediente-medico">Ver todos <FiArrowUpRight aria-hidden="true" /></Link>
           </div>
           {records.length === 0 ? (
-            <p className="dashboard-panel-empty">{isLoading ? 'Cargando expedientes…' : 'Aún no hay expedientes para mostrar.'}</p>
+            <p className="dashboard-panel-empty">{isLoading ? 'Cargando expedientes…' : loadError ? 'No se pudieron cargar los expedientes.' : 'Aún no hay expedientes para mostrar.'}</p>
           ) : (
             <div className="dashboard-table-scroll">
               <table className="dashboard-table">
@@ -376,11 +620,12 @@ function Dashboard() {
         />
         {loadError && <p className="admin-dashboard-error" role="alert">{loadError}</p>}
         <section className="role-metrics-grid" aria-label="Resumen de cuentas">
-          <Metric detail={`${activePatients} activos · ${blockedPatients.length} inactivos`} icon={FiUsers} label="Pacientes registrados" value={isLoading ? '—' : patients.length} />
-          <Metric detail={averagePatientsPerDoctor === null ? 'Sin nutriólogos registrados' : `${formatNumber(averagePatientsPerDoctor)} pacientes asignados por nutriólogo`} icon={FiHeart} label="Nutriólogos" value={isLoading ? '—' : doctors.length} tone="is-green" />
+          <Metric detail={isLoading || loadError ? 'Estado no disponible' : `${activePatients} activos · ${blockedPatients.length} inactivos`} icon={FiUsers} label="Pacientes registrados" value={isLoading || loadError ? '—' : patients.length} />
+          <Metric detail={isLoading || loadError ? 'Datos no disponibles' : averagePatientsPerDoctor === null ? 'Sin nutriólogos registrados' : `${formatNumber(averagePatientsPerDoctor)} pacientes asignados por nutriólogo`} icon={FiHeart} label="Nutriólogos" value={isLoading || loadError ? '—' : doctors.length} tone="is-green" />
           <Metric detail="Consultas completadas en el mes actual" icon={FiActivity} label="Consultas del mes" value={areConsultasLoading || consultasError ? '—' : monthlyConsultationCount} tone="is-violet" />
-          <Metric detail="Cuentas de pacientes desactivadas" icon={FiLock} label="Cuentas inactivas" value={isLoading ? '—' : blockedPatients.length} tone="is-rose" />
+          <Metric detail="Cuentas de pacientes desactivadas" icon={FiLock} label="Cuentas inactivas" value={isLoading || loadError ? '—' : blockedPatients.length} tone="is-rose" />
         </section>
+        <DirectoryCharts accounts={accounts} medicalDirectory={medicalDirectory} isLoading={isLoading} loadError={loadError} />
         <section className="dashboard-stat-charts-grid" aria-label="Estadísticas de consultas">
           <article className="card dashboard-chart-card">
             <div className="card-header">
@@ -443,21 +688,7 @@ function Dashboard() {
           </article>
         </section>
         <section className="dashboard-insights-grid">
-          <article className="dashboard-panel role-distribution">
-            <div className="dashboard-panel-heading">
-              <div><p className="dashboard-eyebrow">DIRECTORIO</p><h3>Distribución de cuentas</h3></div>
-              <FiActivity aria-hidden="true" />
-            </div>
-            <dl className="dashboard-account-count-list">
-              {accountCounts.filter(({ key }) => key !== 'administrador').map((item) => (
-                <div key={item.key}>
-                  <dt>{item.label}</dt>
-                  <dd>{item.total} cuentas · {item.active} activas</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="dashboard-panel-footnote">Puedes administrar cuentas de usuarios y nutriólogos desde el directorio.</p>
-          </article>
+          <AccountAnalyticsDirectory accounts={accounts} medicalDirectory={medicalDirectory} consultations={consultas} isLoading={isLoading} loadError={loadError} viewerRole={role} />
           <article className="dashboard-panel dashboard-quick-actions">
             <div className="dashboard-panel-heading">
               <div><p className="dashboard-eyebrow">GESTIÓN</p><h3>Acciones disponibles</h3></div>
@@ -473,7 +704,7 @@ function Dashboard() {
             <div><p className="dashboard-eyebrow">DIRECTORIO RECIENTE</p><h3>Últimas cuentas</h3></div>
           </div>
           {accounts.length === 0 ? (
-            <p className="dashboard-panel-empty">{isLoading ? 'Cargando cuentas…' : 'Aún no hay cuentas.'}</p>
+            <p className="dashboard-panel-empty">{isLoading ? 'Cargando cuentas…' : loadError ? 'No se pudieron cargar las cuentas.' : 'Aún no hay cuentas.'}</p>
           ) : (
             <div className="dashboard-table-scroll">
               <table className="dashboard-table">
